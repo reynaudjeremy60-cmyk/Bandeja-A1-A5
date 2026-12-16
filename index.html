@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandeja — Mission contrôle de gestion (A1 à A5)</title>
+<meta name="claude:search" content="Travail immersif en ligne de deux heures pour la Terminale STMG : l'élève joue un alternant du contrôle de gestion chez Bandeja, fabricant fictif de raquettes de padel, et traite six missions chiffrées (pourcentages, valeur ajoutée, bilan fonctionnel, coûts complets et spécifiques, prix et marges). Autocorrection, coups de pouce, correction guidée pas à pas, plein écran obligatoire avec pénalité à chaque sortie, calculatrice intégrée et rapport imprimable.">
+<style>
+:root{--navy:#14234B;--navy2:#22397A;--court:#2F6DB5;--coral:#D9502F;--ok:#1C8A57;--ko:#B83227;--bg:#F3F5FA;--card:#fff;--ink:#141A2C;--muted:#5A6378;--line:#DAE0EC;--soft:#E9EFF9;--ball:#D8E04A;--th:64px;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DejaVu Sans","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;margin:0 0 .4em;color:var(--navy)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--court);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--navy)}
+.btn.light{background:#fff;color:var(--navy);border-color:#fff}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{border:0;background:none;padding:0;text-decoration:underline;font-weight:700;color:inherit;min-height:32px}
+
+/* Accueil */
+.home{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);background:var(--navy);color:#fff}
+.home .txt{padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.home h1{color:#fff;font-size:clamp(30px,3.6vw,46px);margin:0}
+.home .k{color:var(--ball);font-weight:700;font-size:15px;margin:0}
+.home .lead{font-size:18px;max-width:62ch;margin:0;color:#E4E9F5}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.rules li{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14.5px;color:#E9EDF7}
+.rules li strong{color:#fff;display:block}.rules li b{color:#fff}
+.rules li.pen{background:var(--coral)}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.form label{font-size:13.5px;font-weight:700;color:#CBD4EA;display:grid;gap:4px}
+.form input{min-height:48px;border-radius:10px;border:0;padding:10px 12px;font-size:16px;color:var(--ink);background:#fff}
+.home .err{color:#FFD0C4;font-weight:700;min-height:1.4em;margin:0}
+.home .fine{font-size:13.5px;color:#AEB9D6;margin:0}
+.home .art{background:var(--court);display:grid;place-items:center;padding:28px}
+.home .art svg{width:min(100%,470px);height:auto}
+@media(max-width:900px){.home{grid-template-columns:1fr}.home .art{order:-1;padding:16px}.home .art svg{max-height:34vh}.form,.rules{grid-template-columns:1fr}}
+
+/* Barre du haut */
+#top{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px}
+#top .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+#top .who{font-size:14px;color:#CBD4EA}
+#top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;font-size:14px;min-height:42px;white-space:nowrap}
+.chip b{font-size:17px;font-variant-numeric:tabular-nums}
+.chip.warn{background:var(--coral)}
+.chip.bad{background:#8E2A1D}
+.tbtn{min-height:42px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-weight:700;padding:6px 12px}
+
+/* Structure */
+#shell{display:grid;grid-template-columns:262px minmax(0,1fr);min-height:calc(100vh - var(--th))}
+#nav{background:#fff;border-right:1px solid var(--line);padding:12px;position:sticky;top:var(--th);height:calc(100vh - var(--th));overflow:auto;display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;min-height:52px;color:var(--ink)}
+.nv:hover{background:#F4F7FC}
+.nv.on{background:var(--soft);box-shadow:inset 4px 0 0 var(--court)}
+.nv .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--navy);font-weight:800;font-size:14px}
+.nv.vd .n{background:var(--ok);color:#fff}
+.nv span{display:block;font-weight:700;line-height:1.25}
+.nv small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.navfoot{margin-top:auto;padding-top:12px;display:grid;gap:8px}
+.navfoot p{font-size:13px;color:var(--muted);margin:0}
+#main{padding:clamp(14px,2.4vw,28px);width:100%;max-width:1520px}
+@media(max-width:960px){#shell{grid-template-columns:1fr}#nav{position:static;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.nv{flex:none;width:auto}.nv small{display:none}.navfoot{margin:0;padding:0;flex:none;display:flex;align-items:center}.navfoot p{display:none}}
+
+/* Missions */
+.mh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.mh h2{font-size:clamp(25px,3vw,36px);margin:0}
+.kk{color:var(--court);font-weight:800;font-size:14px;margin:0 0 4px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--navy)}
+.msg{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--court);border-radius:14px;padding:16px;margin-bottom:18px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}
+.msg .who{font-weight:800;color:var(--navy)}
+.msg .role{color:var(--muted);font-size:14px;font-weight:400}
+.msg p{margin:6px 0 0}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.docs{position:sticky;top:calc(var(--th) + 12px);max-height:calc(100vh - var(--th) - 24px);overflow:auto;padding-right:4px}
+@media(max-width:1180px){.mg{grid-template-columns:1fr}.docs{position:static;max-height:none;overflow:visible;padding:0}}
+.colh{font-size:13.5px;font-weight:800;color:var(--muted);margin:0 0 8px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.doc h4{margin:0 0 8px;font-size:15.5px}
+.doc h4 span{color:var(--court)}
+.doc p{margin:6px 0}
+.doc svg{width:100%;height:auto;display:block}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px}
+.t th,.t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t th:first-child,.t td:first-child{text-align:left;white-space:normal}
+.t thead th{background:var(--navy);color:#fff;font-weight:700}
+.t tr.tot td{font-weight:800;background:var(--soft)}
+.t td.sub{font-weight:700}
+.note{font-size:13.5px;color:var(--muted)}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.qn{flex:none;font-weight:800;color:#fff;background:var(--court);border-radius:8px;padding:2px 8px;font-size:14px;margin-top:2px}
+.qh p{margin:0;flex:1}
+.pts{flex:none;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:3px}
+.inrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.inrow input{width:min(100%,230px);min-height:48px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:18px;text-align:right;background:#fff;font-variant-numeric:tabular-nums}
+.inrow input:focus{border-color:var(--court);outline:0}
+.unit{font-weight:700;color:var(--navy)}
+.hint{border:0;background:none;color:var(--court);font-weight:700;min-height:44px;padding:0 6px;text-decoration:underline;margin-left:auto}
+.hintbox{margin-top:10px;background:#FFF6E5;border-left:4px solid #E3A21A;padding:8px 12px;border-radius:8px;font-size:14.5px}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:50px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;color:var(--ink)}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}
+.opt.sel{border-color:var(--court);background:var(--soft)}
+.opt.sel .dot{border-color:var(--court);background:radial-gradient(var(--court) 42%,transparent 48%)}
+.cls{display:grid;margin-top:8px}
+.cls label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.cls select{min-height:46px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:15px;background:#fff;width:100%}
+@media(max-width:560px){.cls label{grid-template-columns:1fr}}
+.redac{border-color:#B9C8E6;background:#FAFBFE}
+.redac .qn{background:var(--navy)}
+.redac textarea{width:100%;min-height:160px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;resize:vertical;margin-top:10px;background:#fff}
+.vbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;margin-top:16px}
+.vbar p{margin:0;color:#DCE3F3;font-size:14.5px}
+.done{background:#E6F4EC;border:1px solid #BFE3CD;color:#14502F;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.done b{font-size:18px}
+input:disabled,select:disabled,textarea:disabled,.opt:disabled{opacity:.8;cursor:not-allowed}
+
+/* Fenêtres */
+.ov{position:fixed;inset:0;z-index:100;background:rgba(10,18,40,.88);display:grid;place-items:center;padding:16px}
+.box{background:#fff;border-radius:18px;max-width:580px;width:100%;padding:24px;max-height:92vh;overflow:auto;color:var(--ink)}
+.box.wide{max-width:1000px}
+.box h3{font-size:23px}
+.box .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+.alert{border-top:8px solid var(--coral)}
+.alert .big{font-size:56px;font-weight:800;color:var(--coral);line-height:1}
+
+/* Outils */
+.panel{position:fixed;right:14px;bottom:14px;z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 44px rgba(20,35,75,.28);width:min(330px,calc(100vw - 28px))}
+.panel[hidden]{display:none}
+.panel header{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;border-radius:16px 16px 0 0;padding:6px 8px 6px 14px;font-weight:700}
+.panel header button{min-height:38px;min-width:38px;border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;font-size:18px}
+.calc{padding:12px}
+.calc input{width:100%;min-height:54px;font-size:22px;text-align:right;border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+.calc .hist{font-size:13px;color:var(--muted);min-height:20px;text-align:right;margin:6px 0 8px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:19px;font-weight:700;color:var(--navy)}
+.keys button.op{background:var(--navy);color:#fff;border-color:var(--navy)}
+.keys button.eq{background:var(--coral);color:#fff;border-color:var(--coral)}
+#notesP textarea{width:100%;height:260px;border:0;border-radius:0 0 16px 16px;padding:12px;font-size:15.5px;resize:none}
+#notesP{width:min(380px,calc(100vw - 28px))}
+
+/* Résultats et correction */
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+@media(max-width:900px){.res{grid-template-columns:1fr}}
+.score{background:var(--navy);color:#fff;border-radius:18px;padding:24px}
+.score .big{font-size:clamp(56px,9vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score .big small{font-size:.4em;color:#B9C6E4}
+.score p{color:#DCE3F3}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14.5px}
+.bar .tr{height:18px;background:var(--soft);border-radius:9px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--court);border-radius:9px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.bar{grid-template-columns:1fr 80px}.bar .tr{grid-column:1/-1;grid-row:2}}
+.log{margin:8px 0 0;padding-left:18px;font-size:14.5px}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}
+.cq .yours{margin-top:8px;font-size:15px}
+.steps{margin-top:10px;display:grid;gap:8px}
+.step{border-left:4px solid var(--court);background:var(--soft);border-radius:8px;padding:8px 12px;animation:in .35s ease;font-size:15px}
+.step>b{color:var(--navy);display:block;font-size:13.5px}
+.step.fin{border-left-color:var(--ok);background:#EAF6EF}
+.step .t{margin-top:6px}
+.step svg{width:100%;max-width:560px;height:auto;display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.nx{margin-top:10px;min-height:44px;border:2px solid var(--court);background:#fff;color:var(--court);border-radius:10px;font-weight:700;padding:6px 14px}
+.model{background:#EEF6F0;border-left:4px solid var(--ok);padding:10px 12px;border-radius:8px;margin-top:8px}
+.mine{background:#F7F8FB;border-left:4px solid var(--muted);padding:10px 12px;border-radius:8px;margin-top:8px;white-space:pre-wrap}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px}
+.chk input{width:22px;height:22px}
+.mhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--navy)}
+.mhead h3{margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:700;padding:6px 14px;color:var(--navy)}
+.tabs button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.att{width:100%;border-collapse:collapse;font-size:14px}
+.att td,.att th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+#print{display:none}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block;font:10.5pt/1.45 "DejaVu Sans",Arial,sans-serif;color:#000}
+ #print h1{font-size:17pt;color:#14234B;margin:0 0 4px}
+ #print h2{font-size:12.5pt;color:#14234B;margin:14px 0 6px;border-bottom:2px solid #14234B}
+ #print table{width:100%;border-collapse:collapse;margin:4px 0}
+ #print td,#print th{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}
+ #print th{background:#E9EFF9}
+ #print .pre{white-space:pre-wrap;border:1px solid #999;padding:6px;min-height:40px}
+ #print .avoid{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Chargement de l'intranet Bandeja…</p></div>
+
+<section id="calcP" class="panel" hidden aria-label="Calculatrice">
+ <header>Calculatrice <button data-act="calcx" aria-label="Fermer la calculatrice">×</button></header>
+ <div class="calc">
+  <input id="cIn" inputmode="none" autocomplete="off" aria-label="Calcul en cours">
+  <div class="hist" id="cH"></div>
+  <div class="keys" id="cK"></div>
+ </div>
+</section>
+<section id="notesP" class="panel" hidden aria-label="Brouillon">
+ <header>Brouillon <button data-act="notesx" aria-label="Fermer le brouillon">×</button></header>
+ <textarea id="notesTa" placeholder="Vos calculs, vos idées… (enregistré automatiquement)"></textarea>
+</section>
+<div id="print"></div>
+
+<script>
+{
+/* =========================================================
+   RÉGLAGES (modifiables par l'enseignant)
+   ========================================================= */
+const PEN = 1;          // points retirés à chaque sortie du plein écran / de l'onglet
+const DUREE = 120;      // durée en minutes
+const KEY = 'bandeja-a1a5-';
+const PROF = 2196022050300962; // empreinte du code professeur
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const R2 = x => Math.round(x * 100) / 100;
+function F(n, d = 0) { if (n == null || !isFinite(n)) return '—'; return Number(n).toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d}).replace('-', '−'); }
+function G(n, m = 2) { if (n == null || !isFinite(n)) return '—'; const r = Math.round(n * 10 ** m) / 10 ** m; return Number(r === 0 ? 0 : r).toLocaleString('fr-FR', {minimumFractionDigits: 0, maximumFractionDigits: m}).replace('-', '−'); }
+const E = n => { const r = R2(n); return (Number.isInteger(r) ? F(r) : F(r, 2)) + ' €'; };
+const PC = (n, m = 2) => G(n, m) + ' %';
+const SG = n => (n > 0 ? '+' : '') + G(n);
+function hs(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+function rng(seed) { let a = seed % 4294967296; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, seed) { const r = rng(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const norm = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+function num(s) { if (s == null) return NaN; s = String(s).replace(/[\s  €%]/g, '').replace(/[−–]/g, '-').replace(/[a-zA-Zéèêàùûôç×]/g, '').replace(',', '.'); return /^[-+]?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN; }
+const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} }, keys() { try { return Object.keys(localStorage); } catch (e) { return []; } } };
+const hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+
+/* =========================================================
+   DONNÉES DU CAS — 3 versions de chiffres (A, B, C)
+   ========================================================= */
+const V = [
+{prat:[80000,120000,170000,250000,300000],ven:[4000,6500,9800,13000,14300],mk:[200000,260000],t:[10,10],rq:18,hr:7.5,hrt:'7 h 30',
+ vm:420000,am:270000,vs:10000,pv:1580000,ps:20000,mp:500000,ce:280000,pers:610000,imp:38000,inte:22000,dot:70000,
+ immo:900000,amo:300000,cp:520000,emp:230000,sto:260000,fou:170000,dfs:100000,dis:40000,
+ q:[500,800,300],mat:[38,14,20],tx:28,pvu:[130,62,48],at:24000,di:19200,spec:[9000,4000,2500],
+ px:[140,160,180,200,220,240],tc:[4,9,15,26,41,62],pac:[38,24,11,6,3,1],ai:3,est:112,shop:120,rem:10,q0:1000,el:[150,165,200,170]},
+{prat:[75000,110000,165000,240000,300000],ven:[3800,6000,9100,12000,13200],mk:[160000,220000],t:[20,10],rq:16,hr:8,hrt:'8 heures',
+ vm:480000,am:310000,vs:-10000,pv:1720000,ps:30000,mp:560000,ce:320000,pers:660000,imp:41000,inte:25000,dot:80000,
+ immo:1000000,amo:320000,cp:560000,emp:300000,sto:280000,fou:190000,dfs:110000,dis:30000,
+ q:[400,1000,250],mat:[40,15,22],tx:30,pvu:[135,64,50],at:23600,di:19800,spec:[8000,4500,2000],
+ px:[152,172,192,212,232,252],tc:[5,10,14,25,40,60],pac:[36,23,12,7,3,2],ai:1,est:118,shop:120,rem:15,q0:1000,el:[160,168,250,240]},
+{prat:[90000,130000,180000,250000,315000],ven:[4500,7200,10500,14000,15400],mk:[200000,280000],t:[15,10],rq:21,hr:7,hrt:'7 heures',
+ vm:375000,am:240000,vs:10000,pv:1525000,ps:25000,mp:470000,ce:250000,pers:590000,imp:36000,inte:18000,dot:65000,
+ immo:850000,amo:280000,cp:480000,emp:250000,sto:240000,fou:160000,dfs:95000,dis:45000,
+ q:[600,700,350],mat:[36,13,18],tx:28,pvu:[128,62,46],at:27200,di:18150,spec:[10000,3500,3000],
+ px:[164,184,204,224,244,264],tc:[3,8,16,27,43,61],pac:[40,25,10,5,2,1],ai:3,est:125,shop:136,rem:10,q0:1000,el:[170,187,150,120]}
+];
+const HU = [1.5, 0.75, 0.5];
+const PN = ['Vibora', 'Initiation', 'Paletero'];
+function build(v) {
+ const p = V[v], d = {...p, v};
+ const P = p.prat;
+ d.tv = (P[4] - P[3]) / P[3] * 100; d.cm = P[4] / P[0]; d.succ = ((1 + p.t[0] / 100) * (1 + p.t[1] / 100) - 1) * 100;
+ d.pdm = [p.ven[3] / p.mk[0] * 100, p.ven[4] / p.mk[1] * 100]; d.ptsv = d.pdm[1] - d.pdm[0]; d.relv = (d.pdm[1] / d.pdm[0] - 1) * 100;
+ d.venv = (p.ven[4] / p.ven[3] - 1) * 100; d.mkv = (p.mk[1] / p.mk[0] - 1) * 100; d.regle = p.rq / p.hr * 35;
+ d.camv = p.am + p.vs; d.mc = p.vm - d.camv; d.txm = d.mc / d.camv * 100; d.prod = p.pv + p.ps; d.ci = p.mp + p.ce;
+ d.va = d.mc + d.prod - d.ci; d.ca = p.vm + p.pv; d.txva = d.va / d.ca * 100; d.part = p.pers / d.va * 100; d.hce = p.ce * 0.1; d.sim = d.va - d.hce;
+ d.re = d.va - p.imp - p.pers - p.dot; d.rcai = d.re - p.inte; d.is = d.rcai * 0.25; d.rn = d.rcai - d.is;
+ d.ttc = d.ca * 1.2; d.cli = d.ttc * 45 / 360; d.rs = p.cp + p.amo + p.emp; d.frng = d.rs - p.immo; d.bfr = p.sto + d.cli - p.fou - p.dfs;
+ d.tn = d.frng - d.bfr; d.cbc = p.dis - d.tn; d.cli60 = d.ttc * 60 / 360; d.dcli = d.cli60 - d.cli; d.bfr60 = d.bfr + d.dcli; d.tn60 = d.frng - d.bfr60;
+ d.actif = p.immo - p.amo + p.sto + d.cli + p.dis;
+ d.H = p.q.map((q, i) => q * HU[i]); d.Ht = sum(d.H); d.tat = p.at / d.Ht; d.ud = p.di / sum(p.q);
+ d.cvu = p.mat.map((m, i) => m + HU[i] * p.tx);
+ d.dir = p.q.map((q, i) => q * d.cvu[i]); d.iat = d.H.map(h => h * d.tat); d.idi = p.q.map(q => q * d.ud); d.ind = d.iat.map((x, i) => x + d.idi[i]);
+ d.cc = d.dir.map((x, i) => x + d.ind[i]); d.ccu = d.cc.map((x, i) => x / p.q[i]); d.caP = p.q.map((q, i) => q * p.pvu[i]);
+ d.res = d.caP.map((x, i) => x - d.cc[i]); d.mcv = d.caP.map((x, i) => x - d.dir[i]); d.mcs = d.mcv.map((x, i) => x - p.spec[i]);
+ d.com = p.at + p.di - sum(p.spec); d.rg = sum(d.mcs) - d.com; d.ab = d.rg - d.mcs[2];
+ d.acc = p.px.map((x, i) => 100 - p.tc[i] - p.pac[i]); d.accMax = Math.max(...d.acc); d.io = d.acc.indexOf(d.accMax); d.popt = p.px[d.io];
+ d.pht = d.popt / 1.2; d.marge = d.pht * 0.3; d.cc5 = d.pht - d.marge; d.ecart = p.est - d.cc5;
+ d.txm5 = (d.pht - p.est) / p.est * 100; d.txq5 = (d.pht - p.est) / d.pht * 100; d.cmS = d.popt / p.shop;
+ d.pr = d.pht * (1 - p.rem / 100); d.mu = d.pr - d.cc5; d.mt = d.marge * p.q0; d.qn = d.mt / d.mu; d.hv = (d.qn / p.q0 - 1) * 100;
+ d.vp = (p.el[1] / p.el[0] - 1) * 100; d.vq = (p.el[3] / p.el[2] - 1) * 100; d.e = d.vq / d.vp; d.elast = Math.abs(d.e) > 1;
+ return d;
+}
+
+/* ---------- Graphiques ---------- */
+function graphTrompeur(d) {
+ const a = d.ven[3], b = d.ven[4], lo = a - 1000, hi = b + 300, Y = x => 170 - (x - lo) / (hi - lo) * 150;
+ let tk = ''; for (let t = lo; t <= hi; t += 500) tk += `<line x1="62" x2="340" y1="${Y(t)}" y2="${Y(t)}" stroke="#DAE0EC"/><text x="56" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="#5A6378">${F(t)}</text>`;
+ return `<svg viewBox="0 0 360 205" role="img" aria-label="Diagramme en barres des ventes de raquettes 2024 et 2025"><rect width="360" height="205" fill="#fff"/>${tk}
+ <rect x="100" y="${Y(a)}" width="80" height="${170 - Y(a)}" fill="#9DB4DB"/><rect x="220" y="${Y(b)}" width="80" height="${170 - Y(b)}" fill="#D9502F"/>
+ <text x="140" y="${Y(a) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#14234B">${F(a)}</text><text x="260" y="${Y(b) - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#14234B">${F(b)}</text>
+ <line x1="62" x2="340" y1="170" y2="170" stroke="#14234B" stroke-width="1.5"/><text x="140" y="188" text-anchor="middle" font-size="12" fill="#141A2C">2024</text><text x="260" y="188" text-anchor="middle" font-size="12" fill="#141A2C">2025</text>
+ <text x="200" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#D9502F">Raquettes vendues : +++ !</text></svg>`;
+}
+function graphAcc(d, withAcc) {
+ const x0 = 46, x1 = 430, y0 = 214, y1 = 18, X = i => x0 + i * (x1 - x0) / 5, Y = v => y0 - v / 100 * (y0 - y1);
+ const ser = [[d.tc, '#D9502F', 'Trop cher'], [d.pac, '#2F6DB5', 'Pas assez cher']];
+ if (withAcc) ser.push([d.acc, '#14234B', 'Acceptable']);
+ let g = ''; [0, 25, 50, 75, 100].forEach(v => g += `<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="#DAE0EC"/><text x="${x0 - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#5A6378">${v} %</text>`);
+ d.px.forEach((p, i) => g += `<text x="${X(i)}" y="${y0 + 18}" text-anchor="middle" font-size="11.5" fill="#141A2C">${p} €</text>`);
+ ser.forEach(([s, c, l]) => { g += `<polyline fill="none" stroke="${c}" stroke-width="${l === 'Acceptable' ? 4 : 2.5}" points="${s.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>`; s.forEach((v, i) => g += `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"/>`); g += `<text x="${x1 + 8}" y="${Y(s[5]) + 4}" font-size="12" font-weight="700" fill="${c}">${l}</text>`; });
+ return `<svg viewBox="0 0 560 240" role="img" aria-label="Courbes de l'enquête de prix">${g}</svg>`;
+}
+function racket(scale) {
+ let holes = '';
+ for (let y = 78; y <= 238; y += 21) for (let x = 122; x <= 278; x += 21) if (((x - 200) / 84) ** 2 + ((y - 158) / 100) ** 2 < 0.78) holes += `<circle cx="${x}" cy="${y}" r="5.5" fill="#2A63A6"/>`;
+ return `<g transform="rotate(-28 200 200)"><rect x="186" y="262" width="28" height="104" rx="12" fill="#0B1534"/><rect x="186" y="262" width="28" height="12" fill="#D8E04A"/>
+ <path d="M200 38 C270 38 302 92 302 160 C302 224 262 266 214 274 L186 274 C138 266 98 224 98 160 C98 92 130 38 200 38Z" fill="#14234B" stroke="#fff" stroke-width="5"/>${holes}
+ <text x="200" y="262" text-anchor="middle" font-size="15" font-weight="800" fill="#D8E04A" letter-spacing="1">bandeja</text></g>`;
+}
+const ART = `<svg viewBox="0 0 400 400" role="img" aria-label="Raquette de padel Bandeja et balle sur un court">
+<rect x="14" y="14" width="372" height="372" rx="14" fill="#2A63A6"/><g stroke="#fff" stroke-width="4" opacity=".5" fill="none"><rect x="36" y="36" width="328" height="328"/><line x1="36" y1="200" x2="364" y2="200"/><line x1="200" y1="104" x2="200" y2="296"/><line x1="36" y1="104" x2="364" y2="104"/><line x1="36" y1="296" x2="364" y2="296"/></g>
+${racket()}<circle cx="304" cy="304" r="34" fill="#D8E04A"/><path d="M276 288 C296 300 296 322 282 334 M332 274 C316 288 316 310 334 324" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const LOGO = `<svg width="34" height="34" viewBox="0 0 400 400" aria-hidden="true"><rect width="400" height="400" rx="80" fill="#2A63A6"/>${racket()}</svg>`;
+
+/* =========================================================
+   QUESTIONS
+   t: num | qcm | cls ; pts ; l = énoncé ; a = réponse ; tol ; u = unité ; h = coup de pouce ; s = étapes de correction
+   ========================================================= */
+const ST = (...x) => x;
+const MISSIONS = [
+{ id: 'm1', code: 'A1', nav: 'Le marché', title: 'Le padel explose… et Bandeja ?', time: 15,
+  from: ['LE', 'Léa Etcheverry', 'Directrice administrative et financière'],
+  msg: `Bienvenue chez Bandeja ! Ce soir à 16 h, Thomas présente au comité de direction un point complet sur l'entreprise, et c'est toi qui prépares les chiffres. On commence par le marché : le padel est le sport qui grimpe le plus vite en France, mais est-ce qu'on en profite vraiment ? Au passage, l'équipe commerciale a publié un graphique… disons enthousiaste. Vérifie-le.`,
+  docs: d => `
+  <div class="doc"><h4><span>Document 1</span> — Le marché du padel en France et les ventes de Bandeja</h4>
+  <div class="scroll"><table class="t"><thead><tr><th>Année</th>${[2021, 2022, 2023, 2024, 2025].map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>Pratiquants réguliers de padel</td>${d.prat.map(x => `<td>${F(x)}</td>`).join('')}</tr>
+  <tr><td>Raquettes vendues par Bandeja</td>${d.ven.map(x => `<td>${F(x)}</td>`).join('')}</tr>
+  <tr><td>Raquettes vendues en France (tout le marché)</td><td>—</td><td>—</td><td>—</td><td>${F(d.mk[0])}</td><td>${F(d.mk[1])}</td></tr>
+  </tbody></table></div><p class="note">Source : Observatoire du padel (organisme fictif) et service commercial de Bandeja.</p></div>
+  <div class="doc"><h4><span>Document 2</span> — Objectifs commerciaux votés par la direction</h4><p>Augmenter les ventes de raquettes de <b>${d.t[0]} %</b> en 2026, puis de <b>${d.t[1]} %</b> en 2027.</p></div>
+  <div class="doc"><h4><span>Document 3</span> — Cadence de l'atelier d'assemblage</h4><p>Un opérateur assemble en moyenne <b>${d.rq} raquettes en ${d.hrt}</b>. Une semaine de travail compte 35 heures.</p></div>
+  <div class="doc"><h4><span>Document 4</span> — Le graphique publié dans la lettre interne</h4>${graphTrompeur(d)}<p class="note">Titre de l'article : « Nos ventes explosent ! »</p></div>`,
+  qs: [
+  { id: 'q1_1', t: 'num', pts: .5, u: '%', tol: .06, l: () => `Calculez le taux de variation du nombre de pratiquants entre 2024 et 2025.`, a: d => d.tv,
+    h: `Taux de variation = (valeur d'arrivée − valeur de départ) ÷ valeur de départ × 100.`,
+    s: d => ST(['Ce qu\'on cherche', `L'évolution relative du nombre de pratiquants : départ = 2024, arrivée = 2025.`], ['Méthode', `Taux de variation = (valeur d'arrivée − valeur de départ) ÷ valeur de départ × 100`], ['Calcul', `(${F(d.prat[4])} − ${F(d.prat[3])}) ÷ ${F(d.prat[3])} × 100 = ${F(d.prat[4] - d.prat[3])} ÷ ${F(d.prat[3])} × 100`], ['Résultat', `<b>+${PC(d.tv)}</b> : le nombre de pratiquants a augmenté de ${PC(d.tv)} en un an.`], ['À retenir', `On divise toujours par la valeur de <b>départ</b>. Diviser par la valeur de 2025 donnerait un résultat faux.`]) },
+  { id: 'q1_2', t: 'num', pts: .5, u: '(coefficient)', tol: .006, l: () => `Par combien le nombre de pratiquants a-t-il été multiplié entre 2021 et 2025 ? Donnez le coefficient multiplicateur.`, a: d => d.cm,
+    h: `Coefficient multiplicateur = valeur d'arrivée ÷ valeur de départ. Un coefficient de 1,2 correspond à une hausse de 20 %.`,
+    s: d => ST(['Méthode', `Coefficient multiplicateur (CM) = valeur d'arrivée ÷ valeur de départ`], ['Calcul', `${F(d.prat[4])} ÷ ${F(d.prat[0])} = <b>${G(d.cm, 3)}</b>`], ['Traduction en taux', `Taux = (CM − 1) × 100 = (${G(d.cm, 3)} − 1) × 100 = <b>+${PC((d.cm - 1) * 100)}</b>`], ['À retenir', `CM = 1 + taux ÷ 100. Un CM de ${G(d.cm, 3)} ne veut pas dire +${G(d.cm * 100)} % mais +${G((d.cm - 1) * 100)} %.`]) },
+  { id: 'q1_3', t: 'num', pts: .5, u: '%', tol: .06, l: () => `Si Bandeja atteint ses objectifs (document 2), de combien de pour cent ses ventes auront-elles augmenté au total entre 2025 et 2027 ?`, a: d => d.succ,
+    h: `Des taux successifs ne s'additionnent pas : on multiplie les coefficients multiplicateurs, puis on revient au taux.`,
+    s: d => ST(['Méthode', `On transforme chaque taux en coefficient multiplicateur, on les multiplie, puis on revient à un taux.`], ['Calcul', `CM 2026 = 1 + ${d.t[0]} ÷ 100 = ${G(1 + d.t[0] / 100)} ; CM 2027 = ${G(1 + d.t[1] / 100)}<br>CM global = ${G(1 + d.t[0] / 100)} × ${G(1 + d.t[1] / 100)} = ${G((1 + d.t[0] / 100) * (1 + d.t[1] / 100), 4)}`], ['Résultat', `Taux global = (${G((1 + d.t[0] / 100) * (1 + d.t[1] / 100), 4)} − 1) × 100 = <b>+${PC(d.succ)}</b>`], ['Le piège', `${d.t[0]} % + ${d.t[1]} % = ${d.t[0] + d.t[1]} % est faux : la seconde hausse s'applique à des ventes déjà augmentées.`]) },
+  { id: 'q1_4', t: 'num', pts: .5, u: '%', tol: .06, l: () => `Calculez la part de marché de Bandeja en 2025 (en volume).`, a: d => d.pdm[1],
+    h: `Part de marché = ventes de l'entreprise ÷ ventes totales du marché × 100.`,
+    s: d => ST(['Méthode', `Part de marché en volume = quantités vendues par l'entreprise ÷ quantités vendues sur tout le marché × 100`], ['Calcul', `${F(d.ven[4])} ÷ ${F(d.mk[1])} × 100`], ['Résultat', `<b>${PC(d.pdm[1])}</b> en 2025 (contre ${PC(d.pdm[0])} en 2024 : ${F(d.ven[3])} ÷ ${F(d.mk[0])} × 100).`]) },
+  { id: 'q1_5', t: 'num', pts: .25, u: 'points', tol: .006, l: () => `De combien de points la part de marché de Bandeja a-t-elle varié entre 2024 et 2025 ? (indiquez le signe)`, a: d => d.ptsv,
+    h: `Une variation en points de pourcentage est une simple soustraction entre deux pourcentages.`,
+    s: d => ST(['Méthode', `Variation en points = part de marché 2025 − part de marché 2024`], ['Calcul', `${G(d.pdm[1])} − ${G(d.pdm[0])} = ${G(d.ptsv)}`], ['Résultat', `<b>${G(d.ptsv)} point${Math.abs(d.ptsv) >= 2 ? 's' : ''}</b> de part de marché.`], ['À retenir', `Quand on soustrait deux pourcentages, le résultat s'exprime en <b>points</b>, jamais en %.`]) },
+  { id: 'q1_6', t: 'qcm', pts: .25, l: () => `Quelle phrase décrit correctement l'évolution de la part de marché de Bandeja ?`,
+    o: d => { const a = G(Math.abs(d.ptsv)), b = G(Math.abs(d.relv)), s = Math.abs(d.ptsv) >= 2 ? 's' : ''; return [`Elle recule de ${a} point${s}, soit une baisse relative de ${b} %`, `Elle recule de ${a} %, soit une baisse relative de ${b} points`, `Elle progresse de ${G(d.venv)} %, au même rythme que les ventes`, `Elle reste stable, puisque les ventes de Bandeja progressent`]; },
+    h: `Distinguez la variation absolue (en points) et la variation relative (en %), calculée par rapport à la part de marché de départ.`,
+    s: d => ST(['Variation absolue', `${G(d.pdm[1])} − ${G(d.pdm[0])} = ${G(d.ptsv)} point(s)`], ['Variation relative', `(${G(d.pdm[1])} − ${G(d.pdm[0])}) ÷ ${G(d.pdm[0])} × 100 = ${PC(d.relv)}`], ['Pourquoi ?', `Les ventes de Bandeja progressent de ${PC(d.venv)}, mais le marché progresse de ${PC(d.mkv)} : Bandeja grandit moins vite que ses concurrents, elle perd des parts de marché.`]) },
+  { id: 'q1_7', t: 'num', pts: .25, u: 'raquettes', tol: .5, l: () => `À cette cadence (document 3), combien de raquettes un opérateur assemble-t-il sur une semaine de 35 heures ?`, a: d => d.regle,
+    h: `Règle de trois : calculez d'abord la production en 1 heure, puis multipliez par 35.`,
+    s: d => ST(['Méthode', `On passe par l'unité : production pour 1 heure, puis pour 35 heures.`], ['Calcul', `${d.rq} ÷ ${G(d.hr)} = ${G(d.rq / d.hr, 3)} raquette(s) par heure, puis ${G(d.rq / d.hr, 3)} × 35`], ['Résultat', `<b>${G(d.regle)} raquettes</b> par semaine.`], ['Contrôle de vraisemblance', `35 h, c'est environ ${G(35 / d.hr, 1)} fois ${d.hrt} : on attend environ ${G(35 / d.hr, 1)} × ${d.rq} raquettes. Le résultat est cohérent.`]) },
+  { id: 'q1_8', t: 'qcm', pts: .25, l: () => `Le graphique du document 4 est trompeur. Pourquoi ?`,
+    o: () => [`Son axe vertical ne part pas de zéro, ce qui grossit l'écart`, `Il compare deux années qui ne se suivent pas dans le temps`, `Il montre des ventes en euros alors qu'il faudrait des unités`, `Les ventes de 2025 sont en réalité plus faibles qu'en 2024`],
+    h: `Regardez la première graduation de l'axe vertical.`,
+    s: d => ST(['Observation', `L'axe vertical commence à ${F(d.ven[3] - 1000)} raquettes et non à 0.`], ['Effet', `La barre 2025 paraît ${G((d.ven[4] - d.ven[3] + 1000) / 1000, 1)} fois plus haute que celle de 2024, alors que les ventes n'ont augmenté que de ${PC(d.venv)}.`], ['À retenir', `Avant de commenter un graphique : titre, source, unité, période… et origine des axes.`]) }
+  ],
+  redac: `En trois phrases, répondez à Thomas : Bandeja profite-t-elle de la croissance du marché du padel ? Appuyez-vous sur au moins deux chiffres calculés.`,
+  model: d => `Le marché du padel est en forte croissance : le nombre de pratiquants a augmenté de ${PC(d.tv)} entre 2024 et 2025 et a été multiplié par ${G(d.cm)} depuis 2021. Bandeja vend davantage (+${PC(d.venv)} de raquettes), mais moins vite que le marché (+${PC(d.mkv)}) : sa part de marché passe de ${PC(d.pdm[0])} à ${PC(d.pdm[1])}, soit ${G(d.ptsv)} point(s). Bandeja profite donc de la croissance mais perd du terrain face à ses concurrents : elle doit renouveler son offre pour suivre le rythme du marché.`
+},
+{ id: 'm2', code: 'A2', nav: 'La valeur créée', title: 'Combien de richesse créons-nous ?', time: 20,
+  from: ['LE', 'Léa Etcheverry', 'Directrice administrative et financière'],
+  msg: `Thomas veut une réponse simple : combien de richesse Bandeja crée-t-elle vraiment, et à qui profite-t-elle ? Voici le compte de résultat 2025. Rappel : on fabrique nos raquettes, mais on revend aussi des balles et des accessoires achetés tout faits à un fournisseur.`,
+  docs: d => {
+   const ch = [['Achats de marchandises', d.am], ['Variation des stocks de marchandises*', d.vs], ['Achats de matières premières', d.mp], ['Autres achats et charges externes', d.ce], ['Impôts et taxes', d.imp], ['Salaires et charges sociales', d.pers], ['Dotations aux amortissements', d.dot], ['Charges financières (intérêts)', d.inte], ['Impôt sur les bénéfices', d.is], ['Résultat net (bénéfice)', d.rn]];
+   const pr = [['Ventes de marchandises', d.vm], ['Production vendue (raquettes)', d.pv], ['Production stockée', d.ps]];
+   const tot = d.vm + d.pv + d.ps, tb = (h, l) => `<div class="scroll"><table class="t"><thead><tr><th>${h}</th><th>Montant</th></tr></thead><tbody>${l.map(r => `<tr><td>${r[0]}</td><td>${F(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Total ${h.toLowerCase()}</td><td>${F(tot)}</td></tr></tbody></table></div>`;
+   return `<div class="doc"><h4><span>Document 1</span> — Compte de résultat simplifié de l'exercice 2025 (en euros)</h4>
+   ${tb('Produits', pr)}<div style="height:10px"></div>${tb('Charges', ch)}
+   <p class="note">* Variation des stocks = stock initial − stock final. Un montant positif signifie que le stock a diminué ; un montant négatif, qu'il a augmenté.</p></div>
+   <div class="doc"><h4><span>Document 2</span> — Alerte du service achats</h4><p>Le fournisseur d'électricité et le transporteur annoncent une hausse de <b>10 %</b> des <b>autres achats et charges externes</b> pour 2026.</p></div>`;
+  },
+  qs: [
+  { id: 'q2_1', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Calculez le coût d'achat des marchandises vendues.`, a: d => d.camv,
+    h: `Coût d'achat des marchandises vendues = achats de marchandises + variation des stocks de marchandises.`,
+    s: d => ST(['Méthode', `Coût d'achat des marchandises vendues = achats de marchandises + variation des stocks de marchandises`], ['Calcul', `${F(d.am)} + (${F(d.vs)}) = ${F(d.camv)}`], ['Résultat', `<b>${E(d.camv)}</b>`], ['À retenir', d.vs > 0 ? `Le stock a diminué : Bandeja a vendu des marchandises achetées l'année précédente, leur coût s'ajoute aux achats.` : `Le stock a augmenté : une partie des achats de l'année n'a pas été vendue, on la retire du coût des marchandises vendues.`]) },
+  { id: 'q2_2', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez la marge commerciale dégagée sur l'activité de revente.`, a: d => d.mc,
+    h: `Marge commerciale = ventes de marchandises − coût d'achat des marchandises vendues.`,
+    s: d => ST(['Méthode', `Marge commerciale = ventes de marchandises − coût d'achat des marchandises vendues`], ['Calcul', `${F(d.vm)} − ${F(d.camv)}`], ['Résultat', `<b>${E(d.mc)}</b>`]) },
+  { id: 'q2_3', t: 'num', pts: .5, u: '%', tol: .06, l: () => `Calculez le taux de marge commerciale (rapporté au coût d'achat des marchandises vendues).`, a: d => d.txm,
+    h: `Taux de marge = marge commerciale ÷ coût d'achat des marchandises vendues × 100.`,
+    s: d => ST(['Méthode', `Taux de marge = marge commerciale ÷ coût d'achat des marchandises vendues × 100`], ['Calcul', `${F(d.mc)} ÷ ${F(d.camv)} × 100`], ['Résultat', `<b>${PC(d.txm)}</b> : pour 100 € de marchandises achetées et revendues, Bandeja gagne ${G(d.txm)} € de marge.`], ['À retenir', `Le taux de marge se calcule sur le <b>coût</b>. Rapportée au prix de vente, la marge donne le taux de marque (module A5).`]) },
+  { id: 'q2_4', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Calculez la production de l'exercice.`, a: d => d.prod,
+    h: `Production de l'exercice = production vendue + production stockée.`,
+    s: d => ST(['Méthode', `Production de l'exercice = production vendue + production stockée`], ['Calcul', `${F(d.pv)} + ${F(d.ps)}`], ['Résultat', `<b>${E(d.prod)}</b>`], ['À retenir', `La production stockée compte : ce sont des raquettes fabriquées en 2025, pas encore vendues.`]) },
+  { id: 'q2_5', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez les consommations en provenance des tiers (consommations intermédiaires).`, a: d => d.ci,
+    h: `Consommations intermédiaires = achats de matières premières + autres achats et charges externes. Les achats de marchandises sont déjà dans la marge commerciale.`,
+    s: d => ST(['Méthode', `Consommations en provenance des tiers = achats de matières premières + autres achats et charges externes`], ['Calcul', `${F(d.mp)} + ${F(d.ce)}`], ['Résultat', `<b>${E(d.ci)}</b>`], ['À retenir', `On n'y met ni les salaires, ni les impôts, ni les amortissements : ce ne sont pas des biens ou services achetés à d'autres entreprises.`]) },
+  { id: 'q2_6', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez la valeur ajoutée de Bandeja.`, a: d => d.va,
+    h: `Valeur ajoutée = marge commerciale + production de l'exercice − consommations en provenance des tiers.`,
+    s: d => ST(['Méthode', `VA = marge commerciale + production de l'exercice − consommations en provenance des tiers`], ['Calcul', `${F(d.mc)} + ${F(d.prod)} − ${F(d.ci)}`], ['Résultat', `<b>${E(d.va)}</b>`], ['Interprétation', `C'est la richesse que Bandeja a créée elle-même en 2025, une fois retiré ce qu'elle a acheté à d'autres entreprises.`]) },
+  { id: 'q2_7', t: 'num', pts: .25, u: '%', tol: .06, l: () => `Calculez le taux de valeur ajoutée (VA rapportée au chiffre d'affaires).`, a: d => d.txva,
+    h: `Chiffre d'affaires = ventes de marchandises + production vendue. Taux de VA = VA ÷ CA × 100.`,
+    s: d => ST(['Méthode', `Taux de valeur ajoutée = VA ÷ chiffre d'affaires HT × 100`], ['Calcul', `CA = ${F(d.vm)} + ${F(d.pv)} = ${F(d.ca)}<br>${F(d.va)} ÷ ${F(d.ca)} × 100`], ['Résultat', `<b>${PC(d.txva)}</b> : sur 100 € de ventes, ${G(d.txva)} € sont de la richesse créée par Bandeja.`]) },
+  { id: 'q2_8', t: 'num', pts: .25, u: '%', tol: .06, l: () => `Quelle part de la valeur ajoutée revient aux salariés ?`, a: d => d.part,
+    h: `Part des salariés = salaires et charges sociales ÷ VA × 100.`,
+    s: d => ST(['Méthode', `Part de la VA versée au personnel = salaires et charges sociales ÷ VA × 100`], ['Calcul', `${F(d.pers)} ÷ ${F(d.va)} × 100`], ['Résultat', `<b>${PC(d.part)}</b> : le personnel est la première partie prenante à se partager la VA. Le reste va à l'État (impôts), aux prêteurs (intérêts), aux associés (dividendes) et à l'entreprise elle-même (amortissements, réserves).`]) },
+  { id: 'q2_9', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Si les autres achats et charges externes augmentent de 10 % (document 2), toutes choses égales par ailleurs, quelle serait la nouvelle valeur ajoutée ?`, a: d => d.sim,
+    h: `Calculez la hausse des charges externes, puis retirez-la de la valeur ajoutée.`,
+    s: d => ST(['Méthode', `Une hausse des consommations intermédiaires réduit la VA du même montant.`], ['Calcul', `Hausse = ${F(d.ce)} × 10 % = ${F(d.hce)}<br>Nouvelle VA = ${F(d.va)} − ${F(d.hce)}`], ['Résultat', `<b>${E(d.sim)}</b>`], ['Conséquence', `Moins de richesse à partager : si Bandeja maintient les salaires, ce sont le résultat et donc les associés et l'autofinancement qui encaissent la baisse.`]) },
+  { id: 'q2_10', t: 'qcm', pts: .25, l: () => `Que mesure la valeur ajoutée ?`,
+    o: () => [`La richesse créée par Bandeja grâce à sa propre activité`, `Le bénéfice qui revient aux associés à la fin de l'année`, `Le montant total des ventes encaissées sur l'exercice`, `La trésorerie dont dispose Bandeja au 31 décembre`],
+    h: `Elle se calcule avant de payer les salariés, l'État, les prêteurs et les associés.`,
+    s: d => ST(['Explication', `La VA mesure la richesse créée : ce que l'entreprise produit et vend, moins ce qu'elle consomme d'autres entreprises. Elle se partage ensuite entre les parties prenantes.`], ['Pourquoi pas les autres ?', `Le bénéfice (${E(d.rn)}) n'est qu'une partie de la VA ; le chiffre d'affaires (${E(d.ca)}) inclut ce qui a été acheté à d'autres ; la trésorerie est une donnée du bilan.`]) }
+  ],
+  redac: `En trois phrases, expliquez à Thomas ce que représente la valeur ajoutée de Bandeja, à qui elle profite surtout, et ce que changerait la hausse des charges externes.`,
+  model: d => `En 2025, Bandeja a créé ${E(d.va)} de valeur ajoutée, soit ${PC(d.txva)} de son chiffre d'affaires : c'est la richesse produite par l'entreprise elle-même. Les salariés en reçoivent la plus grande part (${PC(d.part)}), devant l'État, les prêteurs, les associés et l'entreprise. Une hausse de 10 % des charges externes ferait baisser la VA à ${E(d.sim)} : il resterait moins de richesse à partager, ce qui pèserait d'abord sur le résultat.`
+},
+{ id: 'm3', code: 'A3', nav: 'La trésorerie', title: 'Pourquoi la banque s\'inquiète', time: 20,
+  from: ['LE', 'Léa Etcheverry', 'Directrice administrative et financière'],
+  msg: `Mauvaise nouvelle : la banque a appelé, notre découvert dépasse l'autorisation. Thomas la rencontre demain. Monte-moi le bilan fonctionnel pour comprendre d'où vient le trou. Et ce n'est pas fini : PadelZone, notre plus gros client, voudrait nous payer à 60 jours au lieu de 45.`,
+  docs: d => {
+   const ac = [['Immobilisations (valeur brute)', d.immo], ['− Amortissements cumulés', -d.amo], ['= Immobilisations nettes', d.immo - d.amo, 1], ['Stocks', d.sto], ['Créances clients', d.cli], ['Disponibilités', d.dis]];
+   const pa = [['Capitaux propres', d.cp], ['Emprunts bancaires à long terme', d.emp], ['Dettes fournisseurs', d.fou], ['Dettes fiscales et sociales', d.dfs], ['Concours bancaires courants (découvert)', d.cbc]];
+   const tb = (h, l) => `<div class="scroll"><table class="t"><thead><tr><th>${h}</th><th>Montant</th></tr></thead><tbody>${l.map(r => `<tr><td${r[2] ? ' class="sub"' : ''}>${r[0]}</td><td${r[2] ? ' class="sub"' : ''}>${F(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Total ${h.toLowerCase()}</td><td>${F(d.actif)}</td></tr></tbody></table></div>`;
+   return `<div class="doc"><h4><span>Document 1</span> — Bilan simplifié de Bandeja au 31 décembre 2025 (en euros)</h4>
+   ${tb('Actif', ac)}<div style="height:10px"></div>${tb('Passif', pa)}
+   <p class="note">Les capitaux propres comprennent le capital, les réserves et le résultat de l'exercice.</p></div>
+   <div class="doc"><h4><span>Document 2</span> — Les délais de paiement des clients</h4><p>Chiffre d'affaires 2025 : ${E(d.ca)} HT, soit <b>${E(d.ttc)} TTC</b>. Les clients (clubs, magasins de sport) paient aujourd'hui en moyenne à <b>45 jours</b>.</p><p>Créances clients = CA TTC × délai moyen (en jours) ÷ 360.</p><p>Si PadelZone obtient 60 jours, le délai moyen de tous les clients passerait à <b>60 jours</b> (hypothèse de la direction).</p></div>`;
+  },
+  qs: [
+  { id: 'q3_1', t: 'cls', pts: 1, l: () => `Classez chaque poste du bilan dans le bilan fonctionnel.`, cats: ['Emplois stables', 'Ressources stables', 'Actif circulant d\'exploitation', 'Passif circulant d\'exploitation', 'Trésorerie active', 'Trésorerie passive'],
+    items: () => [['Immobilisations (valeur brute)', 0], ['Amortissements cumulés', 1], ['Capitaux propres', 1], ['Emprunts bancaires à long terme', 1], ['Stocks', 2], ['Créances clients', 2], ['Dettes fournisseurs', 3], ['Dettes fiscales et sociales', 3], ['Disponibilités', 4], ['Concours bancaires courants', 5]],
+    h: `Stable = ce qui reste longtemps (investissements et leurs financements durables, amortissements compris). Exploitation = ce qui tourne avec l'activité. Trésorerie = l'argent en banque et le découvert.`,
+    s: () => ST(['Les trois étages', `<b>Haut du bilan</b> : emplois stables (immobilisations brutes) et ressources stables (capitaux propres, amortissements, emprunts).<br><b>Milieu</b> : le cycle d'exploitation (stocks, clients d'un côté ; fournisseurs, dettes fiscales et sociales de l'autre).<br><b>Bas</b> : la trésorerie (disponibilités et découvert).`], ['Le piège', `Les amortissements cumulés vont dans les <b>ressources stables</b> : dans le bilan fonctionnel, les immobilisations sont prises à leur valeur brute.`]) },
+  { id: 'q3_2', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Calculez le montant des ressources stables.`, a: d => d.rs,
+    h: `Ressources stables = capitaux propres + amortissements cumulés + emprunts bancaires à long terme.`,
+    s: d => ST(['Méthode', `Ressources stables = capitaux propres + amortissements cumulés + emprunts à long terme`], ['Calcul', `${F(d.cp)} + ${F(d.amo)} + ${F(d.emp)}`], ['Résultat', `<b>${E(d.rs)}</b>`]) },
+  { id: 'q3_3', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez le fonds de roulement net global (FRNG).`, a: d => d.frng,
+    h: `FRNG = ressources stables − emplois stables.`,
+    s: d => ST(['Méthode', `FRNG = ressources stables − emplois stables`], ['Calcul', `${F(d.rs)} − ${F(d.immo)}`], ['Résultat', `<b>${E(d.frng)}</b>`], ['Interprétation', `Positif : les ressources durables financent tous les investissements et il reste ${E(d.frng)} pour financer le cycle d'exploitation.`]) },
+  { id: 'q3_4', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez le besoin en fonds de roulement (BFR).`, a: d => d.bfr,
+    h: `BFR = (stocks + créances clients) − (dettes fournisseurs + dettes fiscales et sociales).`,
+    s: d => ST(['Méthode', `BFR = actif circulant d'exploitation − passif circulant d'exploitation`], ['Calcul', `(${F(d.sto)} + ${F(d.cli)}) − (${F(d.fou)} + ${F(d.dfs)}) = ${F(d.sto + d.cli)} − ${F(d.fou + d.dfs)}`], ['Résultat', `<b>${E(d.bfr)}</b>`], ['Interprétation', `Bandeja doit financer ses stocks et attendre que ses clients paient : ce décalage crée un besoin de ${E(d.bfr)}.`]) },
+  { id: 'q3_5', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez la trésorerie nette (indiquez le signe).`, a: d => d.tn,
+    h: `Trésorerie nette = FRNG − BFR. Vérifiez avec : disponibilités − concours bancaires courants.`,
+    s: d => ST(['Méthode', `Trésorerie nette = FRNG − BFR`], ['Calcul', `${F(d.frng)} − ${F(d.bfr)} = ${F(d.tn)}`], ['Vérification', `Disponibilités − concours bancaires = ${F(d.dis)} − ${F(d.cbc)} = ${F(d.dis - d.cbc)} ✔`], ['Résultat', `<b>${E(d.tn)}</b> : le FRNG ne couvre pas le BFR, le découvert finance le reste.`]) },
+  { id: 'q3_6', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Si le délai moyen des clients passe à 60 jours, quel sera le nouveau montant des créances clients ?`, a: d => d.cli60,
+    h: `Créances clients = CA TTC × 60 ÷ 360.`,
+    s: d => ST(['Méthode', `Créances clients = CA TTC × délai ÷ 360`], ['Calcul', `${F(d.ttc)} × 60 ÷ 360`], ['Résultat', `<b>${E(d.cli60)}</b>, soit ${E(d.dcli)} de plus qu'à 45 jours.`]) },
+  { id: 'q3_7', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Dans ce cas, quelle serait la nouvelle trésorerie nette ? (indiquez le signe)`, a: d => d.tn60,
+    h: `Le BFR augmente du même montant que les créances ; le FRNG, lui, ne change pas.`,
+    s: d => ST(['Méthode', `Seul le BFR bouge : il augmente de la hausse des créances clients.`], ['Calcul', `Nouveau BFR = ${F(d.bfr)} + ${F(d.dcli)} = ${F(d.bfr60)}<br>Nouvelle trésorerie = ${F(d.frng)} − ${F(d.bfr60)}`], ['Résultat', `<b>${E(d.tn60)}</b> : accepter les 60 jours creuse le découvert de ${E(d.dcli)}.`]) },
+  { id: 'q3_8', t: 'qcm', pts: .25, l: () => `Comment interpréter la situation de Bandeja au 31 décembre 2025 ?`,
+    o: () => [`FRNG positif mais inférieur au BFR : le découvert finance le reste du cycle`, `BFR négatif : les fournisseurs financent l'ensemble du cycle d'exploitation`, `FRNG négatif : des investissements durables sont financés par du court terme`, `Trésorerie nette positive : Bandeja dispose d'excédents qu'elle peut placer`],
+    h: `Comparez le signe et le montant du FRNG et du BFR.`,
+    s: d => ST(['Diagnostic', `FRNG = ${E(d.frng)} (positif), BFR = ${E(d.bfr)} : le FRNG couvre seulement ${G(d.frng / d.bfr * 100, 0)} % du BFR.`], ['Conséquence', `Trésorerie nette = ${E(d.tn)} : Bandeja dépend de son découvert, une ressource chère et révocable.`], ['Pistes', `Réduire le BFR (délais clients, stocks) ou renforcer le FRNG (emprunt à long terme, apport des associés).`]) }
+  ],
+  redac: `En quatre phrases maximum, expliquez la situation de trésorerie de Bandeja, l'effet de la demande de PadelZone, et proposez une solution à présenter à la banque.`,
+  model: d => `Le FRNG de Bandeja est positif (${E(d.frng)}) : ses ressources stables financent ses investissements et dégagent un excédent. Mais cet excédent ne couvre pas le BFR (${E(d.bfr)}), élevé parce que les clients paient à 45 jours et que les stocks sont importants : la trésorerie nette est négative (${E(d.tn)}), Bandeja vit à découvert. Accepter 60 jours pour les clients ferait tomber la trésorerie à ${E(d.tn60)}. Il faut refuser ou compenser cet allongement (escompte pour paiement rapide, relances) et proposer à la banque un emprunt à long terme pour renforcer le FRNG plutôt qu'un découvert plus élevé.`
+},
+{ id: 'm4', code: 'A4', nav: 'Les coûts', title: 'Faut-il arrêter la Paletero ?', time: 25,
+  from: ['JA', 'Julen Arrieta', 'Responsable de production'],
+  msg: `Salut ! Ici Julen, à la production. Le commercial répète à qui veut l'entendre que les sacs Paletero « nous font perdre de l'argent » et qu'il faut les arrêter. Avant que Thomas tranche, calcule les coûts de novembre avec les deux méthodes. Moi, j'ai un doute…`,
+  docs: d => `
+  <div class="doc"><h4><span>Document 1</span> — Les trois produits en novembre 2026</h4>
+  <div class="scroll"><table class="t"><thead><tr><th></th><th>Vibora<br><small>raquette carbone</small></th><th>Initiation<br><small>fibre de verre</small></th><th>Paletero<br><small>sac de padel</small></th></tr></thead><tbody>
+  <tr><td>Quantités produites et vendues</td>${d.q.map(x => `<td>${F(x)}</td>`).join('')}</tr>
+  <tr><td>Prix de vente unitaire HT</td>${d.pvu.map(x => `<td>${E(x)}</td>`).join('')}</tr>
+  <tr><td>Matières premières par unité</td>${d.mat.map(x => `<td>${E(x)}</td>`).join('')}</tr>
+  <tr><td>Main-d'œuvre directe par unité</td>${HU.map(x => `<td>${G(x)} h</td>`).join('')}</tr>
+  </tbody></table></div><p class="note">Coût d'une heure de main-d'œuvre directe (charges sociales comprises) : <b>${E(d.tx)}</b>. Pas de stock : tout ce qui est produit est vendu dans le mois.</p></div>
+  <div class="doc"><h4><span>Document 2</span> — Les charges indirectes du mois</h4>
+  <div class="scroll"><table class="t"><thead><tr><th>Centre</th><th>Montant</th><th>Clé de répartition</th></tr></thead><tbody>
+  <tr><td>Atelier (machines, entretien, encadrement)</td><td>${E(d.at)}</td><td>heure de main-d'œuvre directe</td></tr>
+  <tr><td>Distribution et administration</td><td>${E(d.di)}</td><td>unité vendue</td></tr></tbody></table></div></div>
+  <div class="doc"><h4><span>Document 3</span> — Pour la méthode des coûts spécifiques</h4>
+  <p>Les matières premières et la main-d'œuvre directe sont des <b>charges variables</b>.</p>
+  <p>Parmi les charges indirectes ci-dessus, certaines sont des <b>charges fixes spécifiques</b>, qui disparaîtraient avec le produit :</p>
+  <div class="scroll"><table class="t"><tbody><tr><td>Vibora : presse à carbone dédiée, publicité</td><td>${E(d.spec[0])}</td></tr><tr><td>Initiation : moules dédiés</td><td>${E(d.spec[1])}</td></tr><tr><td>Paletero : location de la machine à coudre, salon</td><td>${E(d.spec[2])}</td></tr></tbody></table></div>
+  <p>Le reste des charges indirectes est constitué de <b>charges communes</b>, qui resteraient à payer même si un produit était abandonné.</p></div>`,
+  qs: [
+  { id: 'q4_1', t: 'cls', pts: .5, l: () => `Classez ces charges de Bandeja.`, cats: ['Charge directe', 'Charge indirecte'],
+    items: () => [['Plaques de carbone de la Vibora', 0], ['Salaire de la comptable', 1], ['Loyer de l\'atelier commun', 1], ['Heures d\'assemblage des sacs Paletero', 0], ['Électricité de l\'usine', 1], ['Fermetures éclair des sacs Paletero', 0], ['Assurance des locaux', 1], ['Mousse EVA des raquettes Initiation', 0]],
+    h: `Une charge directe se rattache sans calcul à un seul produit ; une charge indirecte concerne plusieurs produits et doit être répartie.`,
+    s: () => ST(['Le critère', `Directe : on sait <b>sans calcul</b> à quel produit elle se rattache (matières, heures d'assemblage d'un produit précis).<br>Indirecte : elle sert à plusieurs produits et doit être <b>répartie</b> avec une clé (loyer, électricité, comptabilité, assurance).`]) },
+  { id: 'q4_2', t: 'num', pts: .25, u: '€ / heure', tol: .01, l: () => `Calculez le coût de l'unité de répartition du centre Atelier (coût d'une heure de main-d'œuvre directe).`, a: d => d.tat,
+    h: `Comptez le total des heures de main-d'œuvre directe des trois produits (quantité × temps unitaire), puis divisez les charges de l'atelier par ce total.`,
+    s: d => ST(['Total des heures', PN.map((n, i) => `${n} : ${F(d.q[i])} × ${G(HU[i])} h = ${F(d.H[i])} h`).join('<br>') + `<br>Total = <b>${F(d.Ht)} h</b>`], ['Calcul', `${F(d.at)} ÷ ${F(d.Ht)}`], ['Résultat', `<b>${E(d.tat)} par heure</b> de main-d'œuvre directe.`]) },
+  { id: 'q4_3', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez le total des charges indirectes imputées à la Vibora (atelier + distribution et administration).`, a: d => d.ind[0],
+    h: `Atelier : heures de la Vibora × coût de l'heure. Distribution : quantité de Vibora × (charges de distribution ÷ total des unités vendues).`,
+    s: d => ST(['Atelier', `${F(d.H[0])} h × ${E(d.tat)} = ${E(d.iat[0])}`], ['Distribution et administration', `Coût par unité vendue = ${F(d.di)} ÷ ${F(sum(d.q))} = ${E(d.ud)}<br>${F(d.q[0])} × ${E(d.ud)} = ${E(d.idi[0])}`], ['Résultat', `<b>${E(d.ind[0])}</b> de charges indirectes pour la Vibora.`]) },
+  { id: 'q4_4', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez le coût complet total de la Vibora en novembre.`, a: d => d.cc[0],
+    h: `Coût complet = charges directes (matières + main-d'œuvre directe) + charges indirectes imputées.`,
+    s: d => ST(['Charges directes', `Matières : ${F(d.q[0])} × ${E(d.mat[0])} = ${E(d.q[0] * d.mat[0])}<br>Main-d'œuvre : ${F(d.q[0])} × ${G(HU[0])} h × ${E(d.tx)} = ${E(d.q[0] * HU[0] * d.tx)}<br>Total direct = ${E(d.dir[0])}`], ['Coût complet', `${E(d.dir[0])} + ${E(d.ind[0])}`], ['Résultat', `<b>${E(d.cc[0])}</b>`]) },
+  { id: 'q4_5', t: 'num', pts: .25, u: '€', tol: .5, l: () => `Calculez le coût complet unitaire de la Vibora.`, a: d => d.ccu[0],
+    h: `Coût complet unitaire = coût complet total ÷ quantité.`,
+    s: d => ST(['Calcul', `${F(d.cc[0])} ÷ ${F(d.q[0])}`], ['Résultat', `<b>${E(d.ccu[0])}</b> par raquette, pour un prix de vente de ${E(d.pvu[0])} HT : ${E(d.pvu[0] - d.ccu[0])} de résultat par raquette.`]) },
+  { id: 'q4_6', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez le résultat de la Paletero en coût complet sur le mois (indiquez le signe).`, a: d => d.res[2],
+    h: `Résultat = chiffre d'affaires − coût complet. Coût complet = charges directes + charges de l'atelier + charges de distribution imputées.`,
+    s: d => ST(['Chiffre d\'affaires', `${F(d.q[2])} × ${E(d.pvu[2])} = ${E(d.caP[2])}`], ['Coût complet', `Direct : ${F(d.q[2])} × (${E(d.mat[2])} + ${G(HU[2])} h × ${E(d.tx)}) = ${E(d.dir[2])}<br>Atelier : ${F(d.H[2])} h × ${E(d.tat)} = ${E(d.iat[2])}<br>Distribution : ${F(d.q[2])} × ${E(d.ud)} = ${E(d.idi[2])}<br>Total = ${E(d.cc[2])}`], ['Résultat', `${E(d.caP[2])} − ${E(d.cc[2])} = <b>${E(d.res[2])}</b> : en coût complet, la Paletero paraît déficitaire.`]) },
+  { id: 'q4_7', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Calculez la marge sur coût variable de la Paletero.`, a: d => d.mcv[2],
+    h: `Marge sur coût variable = chiffre d'affaires − charges variables (matières + main-d'œuvre directe).`,
+    s: d => ST(['Méthode', `Marge sur coût variable = chiffre d'affaires − charges variables`], ['Calcul', `${E(d.caP[2])} − ${E(d.dir[2])}`], ['Résultat', `<b>${E(d.mcv[2])}</b>`]) },
+  { id: 'q4_8', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Calculez la marge sur coût spécifique de la Paletero.`, a: d => d.mcs[2],
+    h: `Marge sur coût spécifique = marge sur coût variable − charges fixes spécifiques du produit.`,
+    s: d => ST(['Méthode', `Marge sur coût spécifique = marge sur coût variable − charges fixes spécifiques`], ['Calcul', `${E(d.mcv[2])} − ${E(d.spec[2])}`], ['Résultat', `<b>${E(d.mcs[2])}</b> : positive, la Paletero couvre ses propres charges et contribue à payer les charges communes.`]) },
+  { id: 'q4_9', t: 'num', pts: .25, u: '€', tol: 1, l: () => `Calculez le résultat global de Bandeja sur le mois.`, a: d => d.rg,
+    h: `Résultat global = somme des marges sur coûts spécifiques − charges communes. Les charges communes = charges indirectes totales − charges fixes spécifiques.`,
+    s: d => ST(['Marges sur coûts spécifiques', PN.map((n, i) => `${n} : ${E(d.mcv[i])} − ${E(d.spec[i])} = ${E(d.mcs[i])}`).join('<br>') + `<br>Total = ${E(sum(d.mcs))}`], ['Charges communes', `(${F(d.at)} + ${F(d.di)}) − ${F(sum(d.spec))} = ${E(d.com)}`], ['Résultat', `${E(sum(d.mcs))} − ${E(d.com)} = <b>${E(d.rg)}</b>`], ['Vérification', `Somme des résultats en coût complet : ${d.res.map(x => E(x)).join(' + ')} = ${E(sum(d.res))}. Les deux méthodes donnent le même résultat global.`]) },
+  { id: 'q4_10', t: 'num', pts: .5, u: '€', tol: 1, l: () => `Si Bandeja arrêtait la Paletero, quel serait son résultat global du mois ? (les charges communes restent à payer)`, a: d => d.ab,
+    h: `En arrêtant le produit, on perd sa marge sur coût spécifique ; les charges communes, elles, restent.`,
+    s: d => ST(['Raisonnement', `Sans la Paletero, Bandeja perd son chiffre d'affaires, ses charges variables et ses charges spécifiques, donc sa marge sur coût spécifique (${E(d.mcs[2])}). Les charges communes restent.`], ['Calcul', `${E(d.rg)} − ${E(d.mcs[2])}`], ['Résultat', `<b>${E(d.ab)}</b> : arrêter la Paletero ferait <b>baisser</b> le résultat.`]) },
+  { id: 'q4_11', t: 'qcm', pts: .25, l: () => `Faut-il arrêter la Paletero ?`,
+    o: () => [`Non : sa marge sur coût spécifique, positive, couvre des charges communes`, `Oui : son résultat en coût complet est négatif, elle fait donc perdre de l'argent`, `Oui : ses charges directes dépassent son chiffre d'affaires chaque mois`, `Oui : un sac n'est pas un produit de padel, il brouille l'image de marque`],
+    h: `Comparez le résultat global avec et sans la Paletero.`,
+    s: d => ST(['Décision', `On garde la Paletero : avec elle, le résultat est de ${E(d.rg)} ; sans elle, de ${E(d.ab)}.`], ['À retenir', `Le coût complet sert à fixer des prix et à suivre la rentabilité ; pour décider d'abandonner un produit, on regarde la <b>marge sur coût spécifique</b>.`]) },
+  { id: 'q4_12', t: 'qcm', pts: .25, l: () => `Si les charges de distribution étaient réparties au prorata du chiffre d'affaires plutôt qu'au nombre d'unités vendues…`,
+    o: () => [`le résultat de chaque produit changerait, mais pas le résultat global`, `le résultat global de Bandeja augmenterait mécaniquement chaque mois`, `les charges directes de chaque produit seraient modifiées en conséquence`, `le coût complet de chaque produit resterait identique à l'euro près`],
+    h: `Changer de clé déplace les charges d'un produit à l'autre. Le total des charges change-t-il ?`,
+    s: d => ST(['Explication', `La clé de répartition ne fait que <b>déplacer</b> les ${E(d.di)} de charges entre les produits : le total des charges, donc le résultat global, ne bouge pas.`], ['Conséquence', `La rentabilité apparente d'un produit dépend en partie d'une convention : c'est la limite principale de la méthode du coût complet.`]) }
+  ],
+  redac: `En trois phrases, donnez votre avis argumenté : faut-il arrêter la Paletero ?`,
+  model: d => `En coût complet, la Paletero paraît déficitaire (${E(d.res[2])} sur le mois), mais ce résultat dépend de la façon dont on lui répartit les charges indirectes. Sa marge sur coût spécifique est positive (${E(d.mcs[2])}) : elle couvre ses propres charges et contribue à payer les charges communes. L'arrêter ferait passer le résultat global de ${E(d.rg)} à ${E(d.ab)} : il faut la conserver et chercher plutôt à améliorer sa marge (prix, coût des matières).`
+},
+{ id: 'm5', code: 'A5', nav: 'Le prix', title: 'Le juste prix de la Vibora Pro Carbon', time: 25,
+  from: ['ME', 'Maïa Etxeberria', 'Cheffe de produit'],
+  msg: `Hello, Maïa, cheffe de produit. La Vibora Pro Carbon sort au printemps et on a interrogé 400 joueurs sur son prix. Il me faut le bon prix, le coût à ne pas dépasser, et deux simulations qui inquiètent Thomas : la promo du Black Friday et une hausse de prix.`,
+  docs: d => `
+  <div class="doc"><h4><span>Document 1</span> — Enquête de prix auprès de 400 joueurs</h4>
+  <div class="scroll"><table class="t"><thead><tr><th>Prix TTC testé</th>${d.px.map(x => `<th>${x} €</th>`).join('')}</tr></thead><tbody>
+  <tr><td>« Trop cher, je n'achète pas »</td>${d.tc.map(x => `<td>${x} %</td>`).join('')}</tr>
+  <tr><td>« Pas assez cher, je doute de la qualité »</td>${d.pac.map(x => `<td>${x} %</td>`).join('')}</tr></tbody></table></div>
+  ${graphAcc(d, false)}</div>
+  <div class="doc"><h4><span>Document 2</span> — Politique de prix de Bandeja</h4><p>Prix de lancement = prix TTC le plus acceptable de l'enquête. Taux de marque visé : <b>30 % du prix de vente HT</b>. TVA : <b>20 %</b>.</p><p>Coût de revient estimé par le bureau d'études : <b>${E(d.est)}</b> par raquette.</p></div>
+  <div class="doc"><h4><span>Document 3</span> — Un club partenaire</h4><p>Le pro-shop du club Padel Océan (fictif) achète la raquette <b>${E(d.shop)} HT</b> et la revend au prix de lancement TTC.</p></div>
+  <div class="doc"><h4><span>Document 4</span> — Projet Black Friday</h4><p>Remise de <b>${d.rem} %</b> sur le prix de vente HT. Prévision initiale sans remise : <b>${F(d.q0)} raquettes</b>. On suppose le coût cible atteint. Objectif : conserver la même marge totale.</p></div>
+  <div class="doc"><h4><span>Document 5</span> — Test de prix sur l'ancienne Vibora</h4><p>Prix passé de <b>${E(d.el[0])}</b> à <b>${E(d.el[1])}</b> TTC sur le site. Ventes par semaine : de <b>${d.el[2]}</b> à <b>${d.el[3]}</b> raquettes.</p></div>`,
+  qs: [
+  { id: 'q5_1', t: 'num', pts: .25, u: '%', tol: .01, l: d => `Quel est le taux d'acceptabilité au prix de ${d.px[d.ai]} € TTC ?`, a: d => d.acc[d.ai],
+    h: `Taux d'acceptabilité = 100 − % « trop cher » − % « pas assez cher ».`,
+    s: d => ST(['Méthode', `Un joueur accepte le prix s'il ne le trouve ni trop cher, ni trop bon marché.`], ['Calcul', `100 − ${d.tc[d.ai]} − ${d.pac[d.ai]}`], ['Résultat', `<b>${d.acc[d.ai]} %</b> des joueurs accepteraient ce prix.`]) },
+  { id: 'q5_2', t: 'num', pts: .5, u: '€ TTC', tol: .01, l: () => `Quel prix TTC maximise le taux d'acceptabilité (prix psychologique optimal) ?`, a: d => d.popt,
+    h: `Calculez le taux d'acceptabilité pour chacun des six prix et retenez le plus élevé.`,
+    s: d => ST(['Calcul pour chaque prix', d.px.map((p, i) => `${p} € : 100 − ${d.tc[i]} − ${d.pac[i]} = ${d.acc[i]} %`).join('<br>')], ['Lecture graphique', graphAcc(d, true)], ['Résultat', `<b>${d.popt} € TTC</b>, accepté par ${d.accMax} % des joueurs.`]) },
+  { id: 'q5_3', t: 'num', pts: .25, u: '€', tol: .01, l: () => `Calculez le prix cible hors taxes.`, a: d => d.pht,
+    h: `Prix HT = prix TTC ÷ 1,2.`,
+    s: d => ST(['Méthode', `Prix TTC = prix HT × 1,2, donc prix HT = prix TTC ÷ 1,2`], ['Calcul', `${d.popt} ÷ 1,2`], ['Résultat', `<b>${E(d.pht)} HT</b>`], ['Le piège', `Retirer 20 % du TTC (${E(d.popt * 0.8)}) est faux : la TVA se calcule sur le HT, pas sur le TTC.`]) },
+  { id: 'q5_4', t: 'num', pts: .25, u: '€', tol: .01, l: () => `Calculez la marge unitaire visée par Bandeja.`, a: d => d.marge,
+    h: `Taux de marque = marge ÷ prix de vente HT, donc marge = 30 % × prix de vente HT.`,
+    s: d => ST(['Méthode', `Le taux de marque se calcule sur le prix de vente HT : marge = 30 % × PV HT`], ['Calcul', `${G(d.pht)} × 0,30`], ['Résultat', `<b>${E(d.marge)}</b> par raquette.`]) },
+  { id: 'q5_5', t: 'num', pts: .5, u: '€', tol: .01, l: () => `Calculez le coût cible de la Vibora Pro Carbon.`, a: d => d.cc5,
+    h: `Coût cible = prix cible HT − marge visée.`,
+    s: d => ST(['Méthode', `On part du prix accepté par le marché et on en retire la marge voulue : coût cible = prix cible HT − marge`], ['Calcul', `${G(d.pht)} − ${G(d.marge)}`], ['Résultat', `<b>${E(d.cc5)}</b> : la raquette ne doit pas coûter plus cher à produire.`], ['À retenir', `Méthode du coût cible : le prix n'est plus « coût + marge », c'est le marché qui fixe le prix, et l'entreprise adapte ses coûts.`]) },
+  { id: 'q5_6', t: 'num', pts: .25, u: '€', tol: .01, l: () => `De combien le bureau d'études doit-il réduire le coût de revient estimé par raquette ?`, a: d => d.ecart,
+    h: `Écart = coût estimé − coût cible.`,
+    s: d => ST(['Calcul', `${E(d.est)} − ${E(d.cc5)}`], ['Résultat', `<b>${E(d.ecart)}</b> d'économies à trouver par raquette (matières, temps d'assemblage, fournisseurs).`]) },
+  { id: 'q5_7', t: 'num', pts: .5, u: '%', tol: .06, l: () => `Sans aucune économie (coût = coût estimé) et vendue au prix cible HT, quel serait le taux de marge ?`, a: d => d.txm5,
+    h: `Taux de marge = (prix de vente HT − coût) ÷ coût × 100.`,
+    s: d => ST(['Marge unitaire', `${G(d.pht)} − ${G(d.est)} = ${E(d.pht - d.est)}`], ['Taux de marge', `${G(d.pht - d.est)} ÷ ${G(d.est)} × 100 = <b>${PC(d.txm5)}</b>`], ['À retenir', `Taux de marge : on divise par le <b>coût</b>.`]) },
+  { id: 'q5_8', t: 'num', pts: .25, u: '%', tol: .06, l: () => `Dans ce même cas, quel serait le taux de marque ?`, a: d => d.txq5,
+    h: `Taux de marque = (prix de vente HT − coût) ÷ prix de vente HT × 100.`,
+    s: d => ST(['Calcul', `${G(d.pht - d.est)} ÷ ${G(d.pht)} × 100 = <b>${PC(d.txq5)}</b>`], ['Comparaison', `Taux de marque ${PC(d.txq5)} &lt; 30 % visés : sans économies, l'objectif n'est pas atteint. Le taux de marque est toujours inférieur au taux de marge (${PC(d.txm5)}), car on divise par un nombre plus grand.`]) },
+  { id: 'q5_9', t: 'num', pts: .5, u: '(coefficient)', tol: .006, l: () => `Calculez le coefficient multiplicateur appliqué par le pro-shop du club (document 3).`, a: d => d.cmS,
+    h: `Coefficient multiplicateur = prix de vente TTC ÷ prix d'achat HT.`,
+    s: d => ST(['Méthode', `Coefficient multiplicateur = prix de vente TTC ÷ prix d'achat HT`], ['Calcul', `${d.popt} ÷ ${d.shop}`], ['Résultat', `<b>${G(d.cmS, 3)}</b> : chaque euro d'achat HT est revendu ${G(d.cmS, 3)} € TTC. Ce coefficient couvre la TVA et la marge du club.`]) },
+  { id: 'q5_10', t: 'num', pts: .5, u: 'raquettes', tol: .5, l: () => `Black Friday (document 4) : combien de raquettes faut-il vendre pour conserver la marge totale prévue ?`, a: d => d.qn,
+    h: `Marge totale prévue = marge unitaire visée × quantité prévue. Nouvelle marge unitaire = prix remisé HT − coût cible.`,
+    s: d => ST(['Marge totale à conserver', `${E(d.marge)} × ${F(d.q0)} = ${E(d.mt)}`], ['Nouvelle marge unitaire', `Prix remisé = ${G(d.pht)} × (1 − ${d.rem} %) = ${E(d.pr)}<br>Marge = ${G(d.pr)} − ${G(d.cc5)} = ${E(d.mu)}`], ['Quantité nécessaire', `${F(d.mt)} ÷ ${G(d.mu)} = <b>${F(d.qn)} raquettes</b>`]) },
+  { id: 'q5_11', t: 'num', pts: .25, u: '%', tol: .06, l: () => `De combien de pour cent les ventes doivent-elles alors augmenter ?`, a: d => d.hv,
+    h: `Taux de variation entre la quantité prévue et la quantité nécessaire.`,
+    s: d => ST(['Calcul', `(${F(d.qn)} − ${F(d.q0)}) ÷ ${F(d.q0)} × 100`], ['Résultat', `<b>+${PC(d.hv)}</b> de ventes pour une remise de ${d.rem} % : une petite remise coûte cher en volume, car elle est prise entièrement sur la marge.`]) },
+  { id: 'q5_12', t: 'num', pts: .25, u: '(coefficient)', tol: .006, l: () => `Calculez l'élasticité-prix de la demande observée lors du test (document 5).`, a: d => d.e,
+    h: `Élasticité = taux de variation de la quantité ÷ taux de variation du prix.`,
+    s: d => ST(['Variations', `Prix : (${d.el[1]} − ${d.el[0]}) ÷ ${d.el[0]} × 100 = ${SG(d.vp)} %<br>Quantité : (${d.el[3]} − ${d.el[2]}) ÷ ${d.el[2]} × 100 = ${SG(d.vq)} %`], ['Élasticité', `${G(d.vq)} ÷ ${G(d.vp)} = <b>${G(d.e)}</b>`]) },
+  { id: 'q5_13', t: 'qcm', pts: .25, l: () => `Que conclure de ce test de prix ?`,
+    o: d => { const a = `Demande élastique : la hausse de prix fait baisser le chiffre d'affaires`, b = `Demande inélastique : la hausse de prix fait monter le chiffre d'affaires`, c = `Demande élastique : la hausse de prix fait monter le chiffre d'affaires`, e = `Demande inélastique : la hausse de prix fait baisser le chiffre d'affaires`; return d.elast ? [a, b, c, e] : [b, a, c, e]; },
+    h: `Comparez la valeur absolue de l'élasticité à 1, puis calculez le chiffre d'affaires avant et après.`,
+    s: d => ST(['Lecture', `|${G(d.e)}| ${d.elast ? '&gt;' : '&lt;'} 1 : la demande est <b>${d.elast ? 'élastique' : 'inélastique'}</b>, les quantités réagissent ${d.elast ? 'plus' : 'moins'} que le prix.`], ['Chiffre d\'affaires', `Avant : ${d.el[0]} × ${d.el[2]} = ${E(d.el[0] * d.el[2])} ; après : ${d.el[1]} × ${d.el[3]} = ${E(d.el[1] * d.el[3])}`], ['Conclusion', d.elast ? `Augmenter le prix ferait reculer le chiffre d'affaires : mieux vaut tenir le prix cible.` : `Une hausse de prix serait supportable en chiffre d'affaires, mais elle éloignerait la raquette du prix psychologique optimal.`]) }
+  ],
+  redac: `En trois phrases, recommandez un prix de lancement et dites ce que l'équipe doit faire sur les coûts avant le lancement.`,
+  model: d => `L'enquête montre que ${d.popt} € TTC est le prix le mieux accepté (${d.accMax} % des joueurs interrogés), soit ${E(d.pht)} HT. Pour obtenir un taux de marque de 30 %, la raquette ne doit pas coûter plus de ${E(d.cc5)} (coût cible), alors que le bureau d'études l'estime à ${E(d.est)} : il faut trouver ${E(d.ecart)} d'économies par raquette avant le lancement. La demande étant ${d.elast ? 'élastique' : 'peu élastique'} (élasticité de ${G(d.e)}), ${d.elast ? 'une hausse de prix ferait reculer le chiffre d\'affaires : il faut tenir le prix cible' : 'le prix pourrait légèrement monter, mais il s\'éloignerait du prix psychologique optimal'} ; enfin, une remise de ${d.rem} % au Black Friday exigerait ${PC(d.hv)} de ventes en plus.`
+},
+{ id: 'm6', code: 'Synthèse', nav: 'Le comité', title: '16 h : le comité de direction', time: 15,
+  from: ['TI', 'Thomas Irigoyen', 'Président de Bandeja'],
+  msg: `Merci pour le travail de la journée. Avant d'entrer en réunion, quatre vérifications express — je veux être sûr de ne pas dire de bêtise devant les associés — puis ta note de synthèse. Elle sera lue telle quelle au comité.`,
+  docs: () => `<div class="doc"><h4><span>Ordre du jour</span> — Comité de direction, 16 h</h4><p>1. Le marché du padel et la position de Bandeja</p><p>2. La valeur créée en 2025</p><p>3. La trésorerie et le rendez-vous avec la banque</p><p>4. L'avenir de la Paletero</p><p>5. Le prix de lancement de la Vibora Pro Carbon</p><p class="note">Reprenez vos résultats des missions 1 à 5 : ils sont toujours visibles dans le menu.</p></div>`,
+  qs: [
+  { id: 'f1', t: 'qcm', pts: .25, l: () => `Le prix d'un accessoire augmente de 50 %, puis baisse de 50 %. Au total, son prix…`,
+    o: () => [`a baissé de 25 %`, `est revenu au point de départ`, `a baissé de 50 %`, `a augmenté de 25 %`],
+    h: `Multipliez les coefficients multiplicateurs.`,
+    s: () => ST(['Calcul', `1,5 × 0,5 = 0,75, soit (0,75 − 1) × 100 = −25 %`], ['À retenir', `La baisse de 50 % s'applique à un prix déjà augmenté : les deux taux ne se compensent pas.`]) },
+  { id: 'f2', t: 'qcm', pts: .25, l: () => `Le BFR de Bandeja augmente si…`,
+    o: () => [`les clubs la paient plus tard`, `elle paie ses fournisseurs plus tard`, `elle réduit son stock de carbone`, `elle augmente son capital social`],
+    h: `BFR = stocks + créances clients − dettes d'exploitation.`,
+    s: () => ST(['Explication', `Des clients qui paient plus tard font grossir les créances clients, donc le BFR. Payer les fournisseurs plus tard ou réduire les stocks le diminue ; le capital social agit sur le FRNG, pas sur le BFR.`]) },
+  { id: 'f3', t: 'qcm', pts: .25, l: () => `Une marge sur coût spécifique positive signifie que le produit…`,
+    o: () => [`contribue à couvrir les charges communes`, `doit être retiré du catalogue`, `ne supporte pas de charges fixes propres`, `dégage un résultat positif en coût complet`],
+    h: `Repensez à la Paletero.`,
+    s: () => ST(['Explication', `Le produit paie ses charges variables et ses charges fixes spécifiques, et il reste de quoi participer aux charges communes. Son résultat en coût complet peut pourtant être négatif, comme celui de la Paletero.`]) },
+  { id: 'f4', t: 'qcm', pts: .25, l: () => `Pour un même produit vendu avec un bénéfice, le taux de marque est…`,
+    o: () => [`inférieur au taux de marge`, `supérieur au taux de marge`, `égal au taux de marge`, `indépendant du prix de vente`],
+    h: `Même marge au numérateur ; comparez les dénominateurs.`,
+    s: () => ST(['Explication', `Taux de marque = marge ÷ prix de vente HT ; taux de marge = marge ÷ coût. Le prix de vente étant plus grand que le coût, le taux de marque est plus petit.`]) }
+  ],
+  redac: `Note de synthèse pour le comité (10 à 15 lignes) : le marché, la valeur créée, la trésorerie, la Paletero, puis le prix de la Vibora Pro Carbon. Une recommandation chiffrée par point.`,
+  model: d => `1. Marché : le padel progresse fortement (+${PC(d.tv)} de pratiquants en un an), mais Bandeja grandit moins vite que le marché et passe de ${PC(d.pdm[0])} à ${PC(d.pdm[1])} de part de marché : il faut renouveler l'offre.\n2. Valeur : Bandeja a créé ${E(d.va)} de valeur ajoutée (${PC(d.txva)} du CA), dont ${PC(d.part)} versés aux salariés ; la hausse annoncée des charges externes la ramènerait à ${E(d.sim)}.\n3. Trésorerie : le FRNG (${E(d.frng)}) ne couvre pas le BFR (${E(d.bfr)}) ; trésorerie nette de ${E(d.tn)}. Refuser les 60 jours demandés par PadelZone (trésorerie à ${E(d.tn60)}) et demander à la banque un emprunt à long terme plutôt qu'un découvert.\n4. Paletero : déficitaire en coût complet (${E(d.res[2])}) mais marge sur coût spécifique positive (${E(d.mcs[2])}) : on la garde, sinon le résultat du mois tombe de ${E(d.rg)} à ${E(d.ab)}.\n5. Vibora Pro Carbon : lancement à ${d.popt} € TTC (${E(d.pht)} HT), coût cible ${E(d.cc5)} : ${E(d.ecart)} d'économies à trouver par raquette. Prudence sur le Black Friday : une remise de ${d.rem} % exige +${PC(d.hv)} de ventes.`
+}
+];
+const ALLQ = MISSIONS.flatMap(m => m.qs);
+const CHECK = [`J'ai répondu clairement à la question posée`, `J'ai cité au moins deux chiffres avec leur unité`, `J'ai employé les notions du cours (VA, BFR, coût cible…)`, `J'ai conclu par une conséquence ou une recommandation pour Bandeja`];
+const PLAN = [2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0];
+const QCMS = ALLQ.filter(q => q.t === 'qcm').map(q => q.id);
+
+/* ---------- État ---------- */
+let S = null, D = null, FSOK = false, lastEx = 0, timer = null, curView = null;
+const reveal = {};
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const val = (x, d) => typeof x === 'function' ? x(d) : x;
+function order(q, id, v) { // ordre d'affichage des options (indices canoniques, 0 = bonne réponse)
+ const n = val(q.o, build(v)).length, k = QCMS.indexOf(q.id), pos = PLAN[(k + v * 4) % PLAN.length] % n;
+ const others = shuffle([...Array(n).keys()].slice(1), hs(q.id + '|' + id)); others.splice(pos, 0, 0); return others;
+}
+function clsOrder(q, id, d) { return shuffle([...Array(val(q.items, d).length).keys()], hs(q.id + '#' + id)); }
+function save() { if (S) { ls.set(KEY + S.id, S); } }
+const active = () => !!(S && S.start && !S.sub);
+const remain = () => S.start + DUREE * 60000 - Date.now();
+
+/* ---------- Notation ---------- */
+function scoreQ(q, d, a, hint) {
+ let r = 0, ok = false, part = null;
+ if (q.t === 'num') { const x = num(a); ok = isFinite(x) && Math.abs(x - val(q.a, d)) <= q.tol + 1e-9; r = ok ? q.pts : 0; }
+ if (q.t === 'qcm') { ok = a === 0; r = ok ? q.pts : 0; }
+ if (q.t === 'cls') { const it = val(q.items, d); let n = 0; it.forEach((x, i) => { if (a && a[i] === x[1]) n++; }); part = [n, it.length]; ok = n === it.length; r = q.pts * n / it.length; }
+ if (hint) r *= 0.75;
+ return {r: R2(r), ok, part};
+}
+function scoreM(m, st = S, d = D) {
+ let pts = 0, ok = 0; m.qs.forEach(q => { const s = scoreQ(q, d, st.a[q.id], st.h[q.id]); pts += s.r; if (s.ok) ok++; });
+ return {pts: R2(pts), max: R2(sum(m.qs.map(q => q.pts))), ok, n: m.qs.length};
+}
+function totals(st = S, d = D) { const raw = R2(sum(MISSIONS.map(m => scoreM(m, st, d).pts))); const pen = st.exits * PEN; return {raw, pen, note: Math.max(0, R2(raw - pen))}; }
+const answered = (q, a) => q.t === 'cls' ? Array.isArray(a) && a.filter(x => x >= 0).length === val(q.items, D).length : q.t === 'qcm' ? a != null : String(a ?? '').trim() !== '';
+
+/* ---------- Plein écran et sorties ---------- */
+function fsAvail() { const el = document.documentElement; return !IOS && !!(el.requestFullscreen || el.webkitRequestFullscreen) && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function goFS() {
+ if (!fsAvail()) { FSOK = false; return Promise.resolve(false); }
+ const el = document.documentElement;
+ try { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.then) return r.then(() => { FSOK = true; upTop(); return true; }).catch(() => { FSOK = false; upTop(); return false; }); FSOK = true; return Promise.resolve(true); }
+ catch (e) { FSOK = false; return Promise.resolve(false); }
+}
+function leaveFS() { try { if (isFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+function exitEv(reason) {
+ if (!active()) return;
+ const t = Date.now();
+ if (t - lastEx > 2500) { lastEx = t; S.exits++; S.log.push({t, r: reason}); save(); upTop(); }
+ showOv();
+}
+function onFS() { if (!active()) return; if (isFS()) { hideOv(); return; } if (FSOK) exitEv('Sortie du plein écran'); }
+document.addEventListener('fullscreenchange', onFS);
+document.addEventListener('webkitfullscreenchange', onFS);
+document.addEventListener('visibilitychange', () => { if (document.hidden && active()) exitEv('Changement d\'onglet ou d\'application'); });
+window.addEventListener('beforeunload', e => { if (active()) { e.preventDefault(); e.returnValue = ''; } });
+function showOv() {
+ let o = $('#ovx'); if (!o) { o = document.createElement('div'); o.id = 'ovx'; o.className = 'ov'; document.body.appendChild(o); }
+ o.innerHTML = `<div class="box alert" role="alertdialog" aria-labelledby="ovt"><p class="big">−${G(S.exits * PEN)} pt${S.exits * PEN >= 2 ? 's' : ''}</p><h3 id="ovt">Sortie n° ${S.exits} enregistrée</h3>
+ <p>Vous avez quitté ${FSOK ? 'le plein écran' : 'la page de la mission'}. Chaque sortie retire <b>${G(PEN)} point</b> à votre note finale, et elle est notée dans votre rapport avec l'heure.</p>
+ <p>Le chronomètre continue de tourner : il vous reste <b>${fmtT(remain())}</b>.</p>
+ <div class="row"><button class="btn coral" data-act="backfs">Reprendre la mission${fsAvail() ? ' en plein écran' : ''}</button></div></div>`;
+}
+function hideOv() { const o = $('#ovx'); if (o) o.remove(); }
+
+/* ---------- Chrono ---------- */
+function fmtT(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h} h ${String(m).padStart(2, '0')} min ${String(x).padStart(2, '0')}`; }
+function tick() {
+ if (!active()) return;
+ const r = remain();
+ if (r <= 0) { finalize(true); return; }
+ const el = $('#tm'); if (el) { el.textContent = fmtT(r).replace(/ min /, ':').replace(' h ', ':'); el.parentElement.className = 'chip' + (r < 600000 ? ' warn' : ''); }
+}
+
+/* ---------- Accueil ---------- */
+function renderHome(err = '') {
+ hideOv();
+ const fsTxt = IOS ? `Sur iPad, le plein écran est remplacé par une surveillance : <b>chaque changement d'application ou d'onglet retire ${G(PEN)} point</b>.` : `Chaque sortie (touche Échap, autre onglet, autre application, rechargement de la page) <b>retire ${G(PEN)} point</b> à la note finale.`;
+ app.innerHTML = `<section class="home"><div class="txt">
+ <p class="k">Terminale STMG · Atelier chiffré · Modules A1 à A5</p>
+ <h1>Une journée au contrôle de gestion de Bandeja</h1>
+ <p class="lead">Bandeja fabrique des raquettes de padel à Anglet. Vous êtes en alternance au service financier et le comité de direction se réunit ce soir : marché, valeur créée, trésorerie, coûts, prix… c'est vous qui préparez les chiffres.</p>
+ <ul class="rules">
+  <li><strong>2 heures, 6 missions</strong>Le chronomètre démarre au lancement et continue si vous quittez la page.</li>
+  <li class="pen"><strong>Plein écran obligatoire</strong>${fsTxt}</li>
+  <li><strong>20 points autocorrigés</strong>Chaque mission se valide une seule fois. Les rédactions sont lues par votre professeur.</li>
+  <li><strong>Calculatrice et brouillon intégrés</strong>N'ouvrez aucune autre application. Un coup de pouce existe par question : elle ne rapporte alors que 75 % de ses points.</li>
+ </ul>
+ <form id="f" class="form" autocomplete="off">
+  <label>Nom<input name="nom" required></label>
+  <label>Prénom<input name="prenom" required></label>
+  <label>Classe<input name="cl" placeholder="ex. T2"></label>
+ </form>
+ <p class="err" role="alert">${esc(err)}</p>
+ <div><button class="btn light" type="submit" form="f">Commencer la mission${fsAvail() ? ' en plein écran' : ''}</button></div>
+ <p class="fine">Entreprise, personnes et données fictives, créées pour l'exercice. · <button class="link" data-act="prof">Espace professeur</button></p>
+ </div><div class="art">${ART}</div></section>`;
+ $('#f').addEventListener('submit', e => { e.preventDefault(); start(new FormData(e.target)); });
+}
+function start(fd) {
+ const nom = String(fd.get('nom') || '').trim(), prenom = String(fd.get('prenom') || '').trim(), cl = String(fd.get('cl') || '').trim();
+ if (!nom || !prenom) { renderHome('Indiquez votre nom et votre prénom.'); return; }
+ const id = norm(nom) + '|' + norm(prenom);
+ const old = ls.get(KEY + id);
+ if (old && old.sub) { S = old; D = build(S.v); S.view = 'res'; renderApp(); return; }
+ if (old && old.start) { S = old; D = build(S.v); S.exits++; S.log.push({t: Date.now(), r: 'Reprise après avoir quitté la page'}); }
+ else { const v = hs(id) % 3; S = {id, nom, prenom, cl, v, code: 'BDJ-' + 'ABC'[v] + String(hs(id + 'c') % 900 + 100), start: Date.now(), exits: 0, log: [], a: {}, h: {}, val: {}, red: {}, notes: '', chk: {}, view: 'm1'}; D = build(v); }
+ ls.set(KEY + 'current', id); save();
+ goFS().then(() => { renderApp(); });
+}
+function renderResume() {
+ app.innerHTML = `<section class="home"><div class="txt"><p class="k">Mission en cours · ${esc(S.prenom)} ${esc(S.nom)}</p><h1>Vous avez quitté la mission</h1>
+ <p class="lead">La page a été fermée ou rechargée : la sortie n° ${S.exits} est enregistrée (−${G(PEN)} point). Vos réponses sont conservées et le chronomètre a continué : il reste <b>${fmtT(remain())}</b>.</p>
+ <div><button class="btn light" data-act="resume">Reprendre la mission${fsAvail() ? ' en plein écran' : ''}</button></div></div><div class="art">${ART}</div></section>`;
+}
+
+/* ---------- Application ---------- */
+function renderApp() {
+ const tot = S.sub ? totals() : null;
+ app.innerHTML = `<header id="top"><div class="brand">${LOGO}<span>Bandeja · intranet</span></div><span class="who">${esc(S.prenom)} ${esc(S.nom)}${S.cl ? ' · ' + esc(S.cl) : ''} · dossier ${esc(S.code)}</span><span class="sp"></span>
+ ${S.sub ? `<span class="chip">Rapport remis · <b>${G(tot.note)} / 20</b></span>` : `<span class="chip" title="Temps restant">⏱ <b id="tm">—</b></span><span class="chip" id="exc"></span>`}
+ <button class="tbtn" data-act="calc">Calculatrice</button><button class="tbtn" data-act="notes">Brouillon</button></header>
+ <div id="shell"><nav id="nav" aria-label="Missions"></nav><main id="main"></main></div>`;
+ document.documentElement.style.setProperty('--th', $('#top').offsetHeight + 'px');
+ upTop(); renderNav(); renderMain();
+ if (!timer) timer = setInterval(tick, 1000); tick();
+ $('#notesTa').value = S.notes || '';
+}
+function upTop() {
+ const c = $('#exc'); if (!c || !S) return;
+ c.className = 'chip' + (S.exits ? ' bad' : '');
+ c.innerHTML = `${FSOK ? 'Plein écran' : 'Surveillance'} · sorties <b>${S.exits}</b>${S.exits ? ` (−${G(S.exits * PEN)} pt)` : ''}`;
+}
+function renderNav() {
+ const n = $('#nav'); if (!n) return;
+ let h = MISSIONS.map((m, i) => { const done = S.val[m.id] || S.sub; const sc = done ? scoreM(m) : null; return `<button class="nv ${S.view === m.id ? 'on' : ''} ${done ? 'vd' : ''}" data-act="go" data-v="${m.id}"><span class="n">${done ? '✓' : i + 1}</span><span>${m.nav}<small>${m.code} · ${done ? G(sc.pts) + ' / ' + G(sc.max) + ' pts' : '≈ ' + m.time + ' min · ' + G(sc ? sc.max : sum(m.qs.map(q => q.pts))) + ' pts'}</small></span></button>`; }).join('');
+ if (S.sub) h += `<button class="nv ${S.view === 'res' ? 'on' : ''}" data-act="go" data-v="res"><span class="n">★</span><span>Ma note<small>bilan et sorties</small></span></button><button class="nv ${S.view === 'cor' ? 'on' : ''}" data-act="go" data-v="cor"><span class="n">?</span><span>Correction guidée<small>pas à pas</small></span></button>`;
+ else h += `<div class="navfoot"><p>Quand tout est prêt, remettez votre rapport : la correction guidée s'ouvrira.</p><button class="btn coral" data-act="submit">Remettre mon rapport</button></div>`;
+ n.innerHTML = h;
+}
+function renderMain() {
+ const m = MISSIONS.find(x => x.id === S.view);
+ const main = $('#main'); if (!main) return;
+ if (m) main.innerHTML = missionHTML(m);
+ else if (S.view === 'res') main.innerHTML = resultsHTML();
+ else if (S.view === 'cor') main.innerHTML = correctionHTML(S, D, false);
+ curView = S.view;
+}
+function qLabel(m, i) { return `${m.id.slice(1)}.${i + 1}`; }
+function qHTML(q, i, m, locked) {
+ const a = S.a[q.id], dis = locked ? 'disabled' : '', lab = val(q.l, D);
+ const hint = S.h[q.id] ? `<div class="hintbox"><b>Coup de pouce utilisé</b> (75 % des points) — ${q.h}</div>` : '';
+ const hb = !locked && !S.h[q.id] ? `<button class="hint" data-act="hint" data-q="${q.id}">Coup de pouce</button>` : '';
+ let body = '';
+ if (q.t === 'num') body = `<div class="inrow"><input inputmode="decimal" autocomplete="off" data-q="${q.id}" value="${esc(a ?? '')}" ${dis} aria-label="Réponse à la question ${qLabel(m, i)}"><span class="unit">${q.u}</span>${hb}</div>`;
+ if (q.t === 'qcm') { const o = val(q.o, D); body = `<div class="opts">${order(q, S.id, S.v).map(ci => `<button class="opt ${a === ci ? 'sel' : ''}" data-act="opt" data-q="${q.id}" data-i="${ci}" ${dis}><span class="dot"></span><span>${esc(o[ci])}</span></button>`).join('')}</div>${hb ? `<div class="inrow">${hb}</div>` : ''}`; }
+ if (q.t === 'cls') { const it = val(q.items, D), aa = a || []; body = `<div class="cls">${clsOrder(q, S.id, D).map(ix => `<label><span>${esc(it[ix][0])}</span><select data-c="${q.id}" data-i="${ix}" ${dis}><option value="-1">— choisir —</option>${q.cats.map((c, j) => `<option value="${j}" ${aa[ix] === j ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>`).join('')}</div>${hb ? `<div class="inrow">${hb}</div>` : ''}`; }
+ return `<div class="q" id="q-${q.id}"><div class="qh"><span class="qn">${qLabel(m, i)}</span><p>${lab}</p><span class="pts">${G(q.pts)} pt</span></div>${body}${hint}</div>`;
+}
+function missionHTML(m) {
+ const locked = !!(S.val[m.id] || S.sub);
+ const sc = locked ? scoreM(m) : null;
+ const miss = m.qs.filter(q => !answered(q, S.a[q.id])).length;
+ return `<div class="mh"><div><p class="kk">Mission ${m.id.slice(1)} · Module ${m.code}</p><h2>${m.title}</h2></div><div class="meta"><span class="pill">≈ ${m.time} min</span><span class="pill">${G(sum(m.qs.map(q => q.pts)))} points</span></div></div>
+ ${locked ? `<div class="done"><b>Mission validée : ${G(sc.pts)} / ${G(sc.max)} pts</b><br>${sc.ok} réponse${sc.ok > 1 ? 's' : ''} entièrement juste${sc.ok > 1 ? 's' : ''} sur ${sc.n}. Le détail question par question s'ouvrira dans la correction guidée, après la remise du rapport.</div>` : ''}
+ <div class="msg"><div class="av">${m.from[0]}</div><div><span class="who">${m.from[1]}</span> <span class="role">· ${m.from[2]}</span><p>${m.msg}</p></div></div>
+ <div class="mg"><div class="docs"><p class="colh">Dossier documentaire</p>${m.docs(D)}</div>
+ <div><p class="colh">Vos réponses</p>${m.qs.map((q, i) => qHTML(q, i, m, locked)).join('')}
+ <div class="q redac"><div class="qh"><span class="qn">✎</span><p><b>${m.id === 'm6' ? 'La note de synthèse' : 'La phrase'}</b> — ${m.redac}</p><span class="pts">lue par le professeur</span></div><textarea data-r="${m.id}" ${locked ? 'disabled' : ''} placeholder="Rédigez ici…">${esc(S.red[m.id] || '')}</textarea></div>
+ ${locked ? '' : `<div class="vbar"><p>${miss ? `${miss} question${miss > 1 ? 's' : ''} sans réponse.` : 'Toutes les questions ont une réponse.'} Une mission validée ne peut plus être modifiée.</p><button class="btn light" data-act="validate" data-m="${m.id}">Valider la mission ${m.id.slice(1)}</button></div>`}
+ </div></div>`;
+}
+
+/* ---------- Validation et remise ---------- */
+function modal(title, html, okTxt, onOk, cancel = 'Annuler') {
+ const o = document.createElement('div'); o.className = 'ov'; o.id = 'mdl';
+ o.innerHTML = `<div class="box" role="dialog" aria-labelledby="mt"><h3 id="mt">${title}</h3>${html}<div class="row">${cancel ? `<button class="btn ghost" data-act="mclose">${cancel}</button>` : ''}${okTxt ? `<button class="btn" data-act="mok">${okTxt}</button>` : ''}</div></div>`;
+ document.body.appendChild(o); modal.ok = onOk;
+ const b = o.querySelector('[data-act=mok]') || o.querySelector('button'); if (b) b.focus();
+}
+function closeModal() { const o = $('#mdl'); if (o) o.remove(); }
+function validate(mid) {
+ const m = MISSIONS.find(x => x.id === mid), miss = m.qs.filter(q => !answered(q, S.a[q.id])).length;
+ modal(`Valider la mission ${mid.slice(1)} ?`, `<p>Vos réponses seront corrigées et <b>ne pourront plus être modifiées</b>.</p>${miss ? `<p class="ko">Attention : ${miss} question${miss > 1 ? 's' : ''} sans réponse.</p>` : ''}${S.red[mid] ? '' : `<p>Votre ${mid === 'm6' ? 'note de synthèse' : 'phrase'} est vide : le professeur la lira aussi.</p>`}`, 'Valider', () => {
+  S.val[mid] = scoreM(m); save(); renderNav(); renderMain(); window.scrollTo(0, 0);
+ });
+}
+function askSubmit() {
+ const left = MISSIONS.filter(m => !S.val[m.id]);
+ modal('Remettre votre rapport ?', `<p>Le travail sera terminé : la note s'affichera et la correction guidée s'ouvrira.</p>${left.length ? `<p class="ko">Missions non validées (elles seront corrigées en l'état) : ${left.map(m => m.id.slice(1) + ' · ' + m.nav).join(', ')}.</p>` : ''}`, 'Remettre mon rapport', () => finalize(false));
+}
+function finalize(auto) {
+ if (!S || S.sub) return;
+ MISSIONS.forEach(m => { if (!S.val[m.id]) S.val[m.id] = scoreM(m); });
+ S.sub = Date.now(); S.auto = auto; S.res = totals(); S.view = 'res'; save();
+ hideOv(); closeModal(); leaveFS(); renderApp(); window.scrollTo(0, 0);
+ if (auto) modal('Temps écoulé', '<p>Les 2 heures sont terminées : votre rapport a été remis automatiquement.</p>', 'Voir ma note', () => {}, '');
+}
+
+/* ---------- Résultats ---------- */
+function resultsHTML() {
+ const t = totals(), hints = Object.keys(S.h).filter(k => S.h[k]).length, dur = Math.min(S.sub - S.start, DUREE * 60000);
+ return `<div class="mh"><div><p class="kk">Rapport remis le ${new Date(S.sub).toLocaleDateString('fr-FR')} à ${hm(S.sub)}${S.auto ? ' (temps écoulé)' : ''}</p><h2>Le comité a reçu votre dossier</h2></div></div>
+ <div class="res"><div class="score"><p style="margin:0">Note finale</p><div class="big">${G(t.note)}<small> / 20</small></div>
+ <p>Exercices autocorrigés : <b>${G(t.raw)} / 20</b><br>Sorties : <b>${S.exits}</b> × ${G(PEN)} pt = <b>−${G(t.pen)}</b><br>Coups de pouce utilisés : ${hints} (déjà pris en compte)<br>Durée : ${fmtT(dur)}</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn light" data-act="go" data-v="cor">Ouvrir la correction guidée</button><button class="btn ghost" style="color:#fff;border-color:#fff" data-act="print">Imprimer / PDF</button></div></div>
+ <div class="card"><h3>Détail par mission</h3><div class="bars">${MISSIONS.map(m => { const s = scoreM(m); return `<div class="bar"><span>${m.id.slice(1)} · ${m.nav} <small class="note">${m.code}</small></span><span class="tr"><i style="width:${s.pts / s.max * 100}%"></i></span><b>${G(s.pts)} / ${G(s.max)}</b></div>`; }).join('')}</div>
+ <h3 style="margin-top:20px">Journal des sorties</h3>${S.log.length ? `<ol class="log">${S.log.map(l => `<li>${hm(l.t)} — ${esc(l.r)}</li>`).join('')}</ol>` : '<p>Aucune sortie : bravo pour la concentration.</p>'}
+ <p class="note">Vos rédactions ne sont pas comptées dans cette note : elles sont lues par votre professeur.</p></div></div>`;
+}
+
+/* ---------- Correction guidée ---------- */
+function ansTxt(q, d, a) {
+ if (q.t === 'num') return a != null && String(a).trim() ? `${esc(a)} ${q.u}` : '<i>pas de réponse</i>';
+ if (q.t === 'qcm') return a != null ? esc(val(q.o, d)[a]) : '<i>pas de réponse</i>';
+ return '';
+}
+function expTxt(q, d) { if (q.t === 'num') { const x = val(q.a, d); return `${G(x, q.u === '(coefficient)' ? 3 : 2)} ${q.u}`; } if (q.t === 'qcm') return esc(val(q.o, d)[0]); return ''; }
+function clsTable(q, d, a) { const it = val(q.items, d); return `<div class="scroll"><table class="t"><thead><tr><th>Poste</th>${a ? '<th>Votre choix</th>' : ''}<th>Bonne réponse</th></tr></thead><tbody>${it.map((x, i) => `<tr><td>${esc(x[0])}</td>${a ? `<td class="${a[i] === x[1] ? 'ok' : 'ko'}">${a[i] >= 0 ? esc(q.cats[a[i]]) : '—'}</td>` : ''}<td>${esc(q.cats[x[1]])}</td></tr>`).join('')}</tbody></table></div>`; }
+function corQ(q, i, m, st, d, all) {
+ const a = st ? st.a[q.id] : null, steps = q.s(d), sc = st ? scoreQ(q, d, a, st.h[q.id]) : null;
+ const k = all ? steps.length : (reveal[q.id] || 1);
+ const fin = q.t === 'cls' ? ['Le bon classement', clsTable(q, d, st ? a || [] : null)] : ['Réponse attendue', `<b>${expTxt(q, d)}</b>`];
+ const list = [...steps, fin], shown = all ? list.length : Math.min(k, list.length);
+ let yours = '';
+ if (st) yours = q.t === 'cls' ? `<div class="yours">Votre classement : <b>${sc.part[0]} / ${sc.part[1]}</b> bien placés · <b>${G(sc.r)} / ${G(q.pts)} pt</b>${st.h[q.id] ? ' (coup de pouce)' : ''}</div>` : `<div class="yours">Votre réponse : ${ansTxt(q, d, a)} — <span class="${sc.ok ? 'ok' : 'ko'}">${sc.ok ? 'juste' : 'à revoir'}</span> · <b>${G(sc.r)} / ${G(q.pts)} pt</b>${st.h[q.id] ? ' (coup de pouce)' : ''}</div>`;
+ return `<div class="q cq" id="c-${q.id}"><div class="qh"><span class="qn">${qLabel(m, i)}</span><p>${val(q.l, d)}</p><span class="pts">${G(q.pts)} pt</span></div>${yours}
+ <div class="steps">${list.slice(0, shown).map((s, j) => `<div class="step ${j === list.length - 1 ? 'fin' : ''}"><b>Étape ${j + 1} · ${s[0]}</b><div class="t">${s[1]}</div></div>`).join('')}</div>
+ ${shown < list.length ? `<button class="nx" data-act="step" data-q="${q.id}">Étape suivante (${shown + 1} / ${list.length})</button>` : ''}</div>`;
+}
+function correctionHTML(st, d, all) {
+ const head = st ? `<div class="mh"><div><p class="kk">Correction guidée · dossier ${esc(st.code)}</p><h2>Refaites le chemin, étape par étape</h2></div><div class="meta"><button class="btn ghost" data-act="allsteps">Tout dérouler</button></div></div>
+ <div class="msg"><div class="av">LE</div><div><span class="who">Léa Etcheverry</span> <span class="role">· DAF</span><p>Avant d'afficher l'étape suivante, essaie de la faire seul : relis le document, pose le calcul sur ton brouillon, puis vérifie. Pour chaque rédaction, compare avec le modèle et coche ce que tu as réussi.</p></div></div>` : '';
+ return head + MISSIONS.map(m => {
+  const sc = st ? scoreM(m, st, d) : null;
+  return `<div class="mhead"><h3>Mission ${m.id.slice(1)} · ${m.title}</h3>${sc ? `<span class="pill">${G(sc.pts)} / ${G(sc.max)} pts</span>` : `<span class="pill">${m.code}</span>`}</div>
+  ${m.qs.map((q, i) => corQ(q, i, m, st, d, all)).join('')}
+  <div class="q redac"><div class="qh"><span class="qn">✎</span><p><b>${m.id === 'm6' ? 'La note de synthèse' : 'La phrase'}</b> — ${m.redac}</p></div>
+  ${st ? `<p class="note" style="margin:10px 0 0">Votre texte</p><div class="mine">${st.red[m.id] ? esc(st.red[m.id]) : '<i>pas de rédaction</i>'}</div>` : ''}
+  <p class="note" style="margin:10px 0 0">Proposition de corrigé</p><div class="model" style="white-space:pre-line">${esc(m.model(d))}</div>
+  ${st ? `<div style="margin-top:8px">${CHECK.map((c, j) => `<label class="chk"><input type="checkbox" data-k="${m.id}" data-j="${j}" ${(st.chk[m.id] || [])[j] ? 'checked' : ''}>${c}</label>`).join('')}</div>` : ''}</div>`;
+ }).join('');
+}
+
+/* ---------- Impression ---------- */
+function printReport() {
+ const t = totals();
+ let h = `<h1>Bandeja — Rapport de mission (modules A1 à A5)</h1><p><b>${esc(S.prenom)} ${esc(S.nom)}</b>${S.cl ? ' · ' + esc(S.cl) : ''} · dossier ${esc(S.code)} · début ${new Date(S.start).toLocaleString('fr-FR')} · remise ${new Date(S.sub).toLocaleString('fr-FR')}${S.auto ? ' (temps écoulé)' : ''}</p>
+ <table><tr><th>Note finale</th><th>Exercices autocorrigés</th><th>Sorties</th><th>Pénalité</th><th>Coups de pouce</th></tr><tr><td><b>${G(t.note)} / 20</b></td><td>${G(t.raw)} / 20</td><td>${S.exits}</td><td>−${G(t.pen)}</td><td>${Object.keys(S.h).filter(k => S.h[k]).length}</td></tr></table>
+ ${S.log.length ? `<p>Sorties : ${S.log.map(l => hm(l.t) + ' (' + esc(l.r) + ')').join(' ; ')}</p>` : ''}`;
+ MISSIONS.forEach(m => {
+  const s = scoreM(m);
+  h += `<h2>Mission ${m.id.slice(1)} · ${m.title} — ${G(s.pts)} / ${G(s.max)} pts</h2><table><tr><th>Q.</th><th>Réponse de l'élève</th><th>Attendu</th><th>Points</th></tr>`;
+  m.qs.forEach((q, i) => { const a = S.a[q.id], sc = scoreQ(q, D, a, S.h[q.id]); h += `<tr class="avoid"><td>${qLabel(m, i)}</td><td>${q.t === 'cls' ? sc.part[0] + ' / ' + sc.part[1] + ' bien classés' : ansTxt(q, D, a)}</td><td>${q.t === 'cls' ? '—' : expTxt(q, D)}</td><td>${G(sc.r)} / ${G(q.pts)}${S.h[q.id] ? ' (CP)' : ''}</td></tr>`; });
+  h += `</table><p><b>${m.id === 'm6' ? 'Note de synthèse' : 'La phrase'} (à évaluer par le professeur) :</b></p><div class="pre avoid">${esc(S.red[m.id] || '—')}</div>`;
+ });
+ $('#print').innerHTML = h;
+ try { window.print(); } catch (e) { modal('Impression indisponible', '<p>L\'impression est bloquée dans cet affichage. Ouvrez l\'outil depuis son adresse en ligne pour imprimer ou enregistrer en PDF.</p>', '', null, 'Fermer'); }
+}
+
+/* ---------- Espace professeur ---------- */
+function profLogin() {
+ modal('Espace professeur', `<p>Entrez le code professeur.</p><input id="pc" type="password" style="width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px" autocomplete="off"><p class="ko" id="pe"></p>`, 'Entrer', () => {});
+ modal.ok = null; const b = $('#mdl [data-act=mok]'); b.dataset.act = 'plog'; $('#pc').focus();
+}
+function profPanel(tab = 'list') {
+ closeModal();
+ const keys = ls.keys().filter(k => k.startsWith(KEY) && k !== KEY + 'current');
+ const rows = keys.map(k => ls.get(k)).filter(Boolean).sort((a, b) => (a.nom || '').localeCompare(b.nom || '')).map(s => { const t = totals(s, build(s.v)); return `<tr><td>${esc(s.nom)} ${esc(s.prenom)}</td><td>${esc(s.cl || '')}</td><td>${esc(s.code)}</td><td>${s.sub ? 'remis' : 'en cours'}</td><td>${s.sub ? G(t.note) + ' / 20' : '—'}</td><td>${s.exits}</td><td><button class="link" data-act="pdel" data-k="${esc(KEY + s.id)}">Réinitialiser</button></td></tr>`; }).join('');
+ const o = document.createElement('div'); o.className = 'ov'; o.id = 'mdl';
+ o.innerHTML = `<div class="box wide"><h3>Espace professeur</h3><div class="tabs"><button class="${tab === 'list' ? 'on' : ''}" data-act="ptab" data-t="list">Tentatives sur cet appareil</button>${[0, 1, 2].map(v => `<button class="${tab === v ? 'on' : ''}" data-act="ptab" data-t="${v}">Corrigé version ${'ABC'[v]}</button>`).join('')}</div>
+ ${tab === 'list' ? (rows ? `<div class="scroll"><table class="att"><thead><tr><th>Élève</th><th>Classe</th><th>Dossier</th><th>État</th><th>Note</th><th>Sorties</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p>Aucune tentative enregistrée sur cet appareil.</p>') + `<p class="note">Les résultats sont enregistrés dans le navigateur de chaque élève : récupérez les rapports imprimés en PDF. « Réinitialiser » efface la tentative de l'élève sur cet appareil.</p>` : `<p class="note">La version (A, B ou C) est attribuée selon le nom et le prénom ; la lettre figure dans le numéro de dossier de l'élève (BDJ-A…, BDJ-B…, BDJ-C…).</p>` + correctionHTML(null, build(tab), true)}
+ <div class="row"><button class="btn" data-act="mclose">Fermer</button></div></div>`;
+ document.body.appendChild(o);
+}
+
+/* ---------- Calculatrice ---------- */
+const KEYS = ['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '⌫', '='];
+$('#cK').innerHTML = KEYS.map(k => `<button data-k="${k}" class="${'÷×−+'.includes(k) ? 'op' : k === '=' ? 'eq' : ''}" aria-label="${k}">${k}</button>`).join('');
+function calcEval(src) {
+ const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.').replace(/\s/g, '');
+ let i = 0;
+ const peek = () => s[i], eat = c => { if (s[i] === c) { i++; return true; } return false; };
+ function expr() { let v = term(); for (;;) { if (eat('+')) v += term(); else if (eat('-')) v -= term(); else return v; } }
+ function term() { let v = fac(); for (;;) { if (eat('*')) v *= fac(); else if (eat('/')) v /= fac(); else return v; } }
+ function fac() { if (eat('-')) return -fac(); if (eat('+')) return fac(); let v; if (eat('(')) { v = expr(); if (!eat(')')) throw 0; } else { const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; v = parseFloat(m[0]); } while (eat('%')) v /= 100; return v; }
+ const v = expr(); if (i < s.length || !isFinite(v)) throw 0; return v;
+}
+function calcKey(k) {
+ const inp = $('#cIn');
+ if (k === 'C') { inp.value = ''; return; }
+ if (k === '⌫') { inp.value = inp.value.slice(0, -1); return; }
+ if (k === '=') { try { const r = calcEval(inp.value); $('#cH').textContent = inp.value + ' ='; inp.value = String(Math.round(r * 1e8) / 1e8).replace('.', ','); } catch (e) { $('#cH').textContent = 'Calcul impossible'; } return; }
+ inp.value += k;
+}
+$('#cK').addEventListener('click', e => { const b = e.target.closest('button'); if (b) calcKey(b.dataset.k); });
+$('#cIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); calcKey('='); } });
+$('#notesTa').addEventListener('input', e => { if (S) { S.notes = e.target.value; save(); } });
+
+/* ---------- Événements ---------- */
+app.addEventListener('input', e => {
+ const t = e.target; if (!S || S.sub) return;
+ if (t.dataset.q) { S.a[t.dataset.q] = t.value; save(); }
+ else if (t.dataset.r) { S.red[t.dataset.r] = t.value; save(); }
+});
+document.addEventListener('change', e => {
+ const t = e.target;
+ if (t.dataset.c && S && !S.sub) { const arr = S.a[t.dataset.c] || []; arr[+t.dataset.i] = +t.value; S.a[t.dataset.c] = arr; save(); }
+ if (t.dataset.k && t.type === 'checkbox' && S) { const arr = S.chk[t.dataset.k] || []; arr[+t.dataset.j] = t.checked; S.chk[t.dataset.k] = arr; save(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pc') { e.preventDefault(); const b = $('#mdl [data-act=plog]'); if (b) b.click(); } });
+document.addEventListener('click', e => {
+ const b = e.target.closest('[data-act]'); if (!b) return;
+ const act = b.dataset.act;
+ if (act === 'go') { S.view = b.dataset.v; save(); renderNav(); renderMain(); window.scrollTo(0, 0); }
+ else if (act === 'opt') { if (S.sub || S.val[b.dataset.q.startsWith('f') ? 'm6' : 'm' + b.dataset.q[1]]) return; S.a[b.dataset.q] = +b.dataset.i; save(); b.parentElement.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); }
+ else if (act === 'hint') { const q = ALLQ.find(x => x.id === b.dataset.q); modal('Utiliser le coup de pouce ?', `<p>La question ne rapportera plus que <b>75 % de ses points</b> (${G(q.pts * .75)} pt au lieu de ${G(q.pts)}).</p>`, 'Afficher le coup de pouce', () => { S.h[q.id] = true; save(); const y = window.scrollY; renderMain(); window.scrollTo(0, y); }); }
+ else if (act === 'validate') validate(b.dataset.m);
+ else if (act === 'submit') askSubmit();
+ else if (act === 'mok') { const f = modal.ok; closeModal(); if (f) f(); }
+ else if (act === 'mclose') closeModal();
+ else if (act === 'backfs') { goFS().then(() => { hideOv(); upTop(); }); }
+ else if (act === 'resume') { goFS().then(() => renderApp()); }
+ else if (act === 'calc') { const p = $('#calcP'); p.hidden = !p.hidden; $('#notesP').hidden = true; if (!p.hidden) $('#cIn').focus(); }
+ else if (act === 'calcx') $('#calcP').hidden = true;
+ else if (act === 'notes') { const p = $('#notesP'); p.hidden = !p.hidden; $('#calcP').hidden = true; if (!p.hidden) $('#notesTa').focus(); }
+ else if (act === 'notesx') $('#notesP').hidden = true;
+ else if (act === 'step') { reveal[b.dataset.q] = (reveal[b.dataset.q] || 1) + 1; const q = ALLQ.find(x => x.id === b.dataset.q), m = MISSIONS.find(mm => mm.qs.includes(q)), card = $('#c-' + q.id); card.outerHTML = corQ(q, m.qs.indexOf(q), m, S, D, false); }
+ else if (act === 'allsteps') { ALLQ.forEach(q => reveal[q.id] = 99); const y = window.scrollY; renderMain(); window.scrollTo(0, y); }
+ else if (act === 'print') printReport();
+ else if (act === 'prof') profLogin();
+ else if (act === 'plog') { if (hs(($('#pc').value || '').trim().toUpperCase()) === PROF) profPanel('list'); else $('#pe').textContent = 'Code incorrect.'; }
+ else if (act === 'ptab') profPanel(b.dataset.t === 'list' ? 'list' : +b.dataset.t);
+ else if (act === 'pdel') { ls.del(b.dataset.k); if (ls.get(KEY + 'current') === b.dataset.k.slice(KEY.length)) ls.del(KEY + 'current'); profPanel('list'); }
+});
+window.addEventListener('resize', () => { const t = $('#top'); if (t) document.documentElement.style.setProperty('--th', t.offsetHeight + 'px'); });
+
+/* ---------- Démarrage ---------- */
+(function boot() {
+ const cur = ls.get(KEY + 'current'), st = cur ? ls.get(KEY + cur) : null;
+ if (st && st.start && !st.sub) {
+  S = st; D = build(S.v);
+  if (remain() <= 0) { finalize(true); return; }
+  S.exits++; S.log.push({t: Date.now(), r: 'Page fermée ou rechargée'}); save();
+  renderResume(); if (!timer) timer = setInterval(tick, 1000); return;
+ }
+ renderHome();
+})();
+window.__bandeja = {build, MISSIONS, scoreQ, scoreM, order, QCMS, num, calcEval, V};
+}
+</script>
+</body>
+</html>
